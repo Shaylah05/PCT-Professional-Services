@@ -2117,5 +2117,91 @@ function downloadSelectedJson(){const lead=selectedLead(); if(!lead){toast('Sele
 </script>
 <script src="../assets/pct-extension-agent-workspace.js?v=20260916-phase2"></script>
 <script src="../assets/pct-compliance-workspace.js?v=20260917-phase3"></script>
+<script id="pct-owner-entry-manifest-local">
+// Manual preparation aid for the selected owner-operated return. No automatic
+// tax-software entry, messaging, or background queue is started here.
+(function(){
+  const previous=renderCompletedReturnWorkspace;
+  const summarySections=new Map([
+    ['business','Schedule C'],
+    ['filing','Filing status and Head of Household'],
+    ['household','Household and dependents']
+  ]);
+  let active=null,view=null,observedAuth=null;
+
+  function appendIntakeSummary(output,summary){
+    if(!Array.isArray(summary?.sections))return;
+    for(const [id,label] of summarySections){
+      const items=summary.sections.find(section=>section?.id===id)?.items;
+      if(!Array.isArray(items)||!items.length)continue;
+      const section=document.createElement('section'), heading=document.createElement('h5'), facts=document.createElement('dl');
+      heading.textContent=label;
+      for(const item of items){
+        if(typeof item?.label!=='string'||!['string','number','boolean'].includes(typeof item.value))continue;
+        const term=document.createElement('dt'), detail=document.createElement('dd');
+        term.textContent=item.label;
+        detail.textContent=typeof item.value==='boolean'?(item.value?'Yes':'No'):String(item.value);
+        facts.append(term,detail);
+      }
+      if(facts.childElementCount){section.append(heading,facts);output.appendChild(section)}
+    }
+  }
+
+  function isCurrent(request,key,leadId,uid){
+    return view===request&&active?.key===key&&fb.auth?.currentUser?.uid===uid&&
+      (typeof selectedLeadId==='undefined'||selectedLeadId===leadId);
+  }
+
+  function refresh(){
+    if(!active)return;const output=active.output;output.replaceChildren();
+    active.button.disabled=view?.key===active.key&&view.busy===true;
+    if(!view||view.key!==active.key)return;
+    const status=document.createElement('p');status.textContent=view.message||'';output.appendChild(status);
+    if(!view.manifest)return;
+    appendIntakeSummary(output,view.summary);
+    const list=document.createElement('ul');
+    (view.manifest.fields||[]).slice(0,200).forEach(field=>{const li=document.createElement('li'),label=String(field.fieldId||'').replaceAll('.',' / '),state=String(field.state||'');li.textContent=label+': '+(state==='SUPPORTED'?String(field.value??'').slice(0,500):state==='PROTECTED_REFERENCE'?'Available through protected owner access':state.replaceAll('_',' '));list.appendChild(li)});
+    output.appendChild(list);
+    if(view.manifest.exceptions?.length){const issues=document.createElement('ul');view.manifest.exceptions.slice(0,50).forEach(item=>{const li=document.createElement('li');li.textContent=String(item.code||'REVIEW')+': '+String(item.detail||'Review the source.').slice(0,500);issues.appendChild(li)});output.appendChild(issues)}
+    const warnings=document.createElement('p');warnings.textContent='Review missing information and exceptions against the source before manual entry. This view does not enter or file a return.';output.appendChild(warnings);
+  }
+  renderCompletedReturnWorkspace=function(lead){
+    previous.apply(this,arguments);
+    clearOnAuthChange();
+    const host=document.getElementById('completedReturnWorkspace'),record=currentCompletedReturn,leadId=String(lead?.id||''),returnId=String(record?.returnId||record?.id||''),taxYear=String(record?.taxYear||'');
+    if(!host||!fb.auth?.currentUser||!leadId||!returnId||!/^(19|20)\d{2}$/.test(taxYear)){active=null;view=null;return}
+    const key=leadId+'|'+returnId+'|'+taxYear;if(view&&view.key!==key)view=null;
+    const box=document.createElement('div'),heading=document.createElement('h4'),description=document.createElement('p'),button=document.createElement('button'),output=document.createElement('div');
+    box.className='securebox';heading.textContent='ENTRY MANIFEST';description.textContent='Review this return’s source information for manual preparation.';button.type='button';button.className='btn btn-soft';button.textContent='SHOW ENTRY MANIFEST';output.setAttribute('aria-live','polite');
+    button.onclick=async()=>{
+      const uid=fb.auth?.currentUser?.uid;
+      if(!uid||!fb.functions){view={key,busy:false,message:'Sign in to load the Entry Manifest.'};refresh();return}
+      const request={key,busy:true,message:'Loading the selected return…'};
+      view=request;refresh();
+      try{
+        const response=(await fb.functions.httpsCallable('getAgentFilingIntakeWorkspace')({leadId,returnId,taxYear,includeEntryManifest:true})).data||{};
+        const manifest=response.entryManifest,scope=manifest?.scope;
+        if(scope?.leadId!==leadId||scope.returnId!==returnId||scope.taxYear!==taxYear)throw new Error('The Entry Manifest does not match the selected return.');
+        if(isCurrent(request,key,leadId,uid))view={key,busy:false,message:'Case '+leadId+' · Tax year '+taxYear,manifest,summary:response.intakeSummary};
+      }
+      catch(error){if(isCurrent(request,key,leadId,uid))view={key,busy:false,message:String(error?.message||'Could not load the Entry Manifest.')};}
+      finally{refresh();}
+    };
+    box.append(heading,description,button,output);host.appendChild(box);active={key,button,output};refresh();
+  };
+  function clearOnAuthChange(){
+    const auth=fb?.auth;
+    if(!auth||auth===observedAuth)return;
+    observedAuth=auth;
+    let uid=auth.currentUser?.uid;
+    auth.onAuthStateChanged(user=>{
+      if(user?.uid===uid)return;
+      uid=user?.uid;view=null;refresh();
+    });
+  }
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',clearOnAuthChange,{once:true});else clearOnAuthChange();
+  window.addEventListener('pagehide',()=>{view=null;active=null});
+})();
+</script>
 </body>
 </html>
