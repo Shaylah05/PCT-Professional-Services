@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
+<style>.spouse-email-error{color:var(--red);font-size:12px;font-weight:600;line-height:1.4;margin-top:6px}</style>
 <meta http-equiv="refresh" content="0; url=/maintenance.html">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -646,7 +647,7 @@ details.breakdown[open] summary .tw{transform:rotate(90deg)}
     <div class="path-intro">
       <div class="kicker">Choose your fastest path</div>
       <h2>Start your return in the way that fits you.</h2>
-      <p>Returning clients can verify what PCT already has on file. New clients can start with a clean, guided intake. Either way, you stay in control before anything is filed.</p>
+      <p>New and returning clients can start a guided intake. You stay in control before anything is filed.</p>
     </div>
 
     <div class="paths">
@@ -665,12 +666,12 @@ details.breakdown[open] summary .tw{transform:rotate(90deg)}
         <span class="path-go">I&rsquo;m New to PCT <span class="arr">&rarr;</span></span>
       </button>
 
-      <button class="path-card returning-path" onclick="showScreen('screen-returning')">
+      <button class="path-card returning-path" onclick="showStandardReturningIntake()">
         <div class="path-num"><i>3</i> Returning Client</div>
-        <h3>Fast-track my return</h3>
-        <p>Filed with PCT before? Verify your saved profile, confirm what changed, and only upload what&rsquo;s new.</p>
-        <div class="path-detail"><span>Profile verification</span><span>Less re-entry</span><span>Accuracy check</span></div>
-        <span class="path-go">Verify my PCT profile <span class="arr">&rarr;</span></span>
+        <h3>Start this year&rsquo;s intake</h3>
+        <p>Saved-profile prefill is temporarily unavailable. Continue with the standard intake; PCT can help with an existing case.</p>
+        <div class="path-detail"><span>Standard intake</span><span>Owner assistance available</span></div>
+        <span class="path-go">Continue to intake <span class="arr">&rarr;</span></span>
       </button>
 
       <button class="path-card" onclick="showScreen('screen-extension')">
@@ -1201,13 +1202,13 @@ details.breakdown[open] summary .tw{transform:rotate(90deg)}
   <section id="screen-new" class="screen">
     <div class="section-card">
       <div class="section-head">
-        <div class="kicker">New Client Drop-Off</div>
+        <div class="kicker" id="standardIntakeKicker">New Client Drop-Off</div>
         <h2>PRIMARY TAX FILER DETAILS</h2>
         <p class="lead">A few quick details and we&rsquo;ll guide you to the right next step.</p>
       </div>
       <div class="guide" style="margin-top:20px">
         <img data-img="head" class="guide-av" alt="Shaylah Thompson">
-        <div class="guide-msg"><strong>Welcome &mdash; so glad you&rsquo;re here.</strong><span>Don&rsquo;t worry about getting everything perfect. Tell me what you know, upload what you have, and I&rsquo;ll take it from there.</span></div>
+        <div class="guide-msg"><strong id="standardIntakeWelcome">Welcome &mdash; so glad you&rsquo;re here.</strong><span id="standardIntakeWelcomeDetail">Don&rsquo;t worry about getting everything perfect. Tell me what you know, upload what you have, and I&rsquo;ll take it from there.</span></div>
       </div>
       <div class="grid-2" style="margin-top:22px">
         <div class="field"><label>First name</label><input type="text" data-bind="firstName" placeholder="First name"></div>
@@ -1698,7 +1699,7 @@ details.breakdown[open] summary .tw{transform:rotate(90deg)}
           <div class="field"><label>Street address</label><input data-bind="taxpayerStreet" autocomplete="street-address"></div><div class="field"><label>City</label><input data-bind="taxpayerCity" autocomplete="address-level2"></div><div class="field"><label>ZIP</label><input data-bind="taxpayerZip" autocomplete="postal-code"></div>
         </div>
         <div class="kicker" style="margin-top:16px">Spouse, if applicable</div>
-        <div class="business-grid"><div class="field"><label>Spouse full name</label><input data-bind="spouseFullName" autocomplete="off"></div><div class="field"><label>Spouse SSN / ITIN status</label><select data-bind="spouseIdType"><option value="">Not applicable</option><option value="ssn">SSN</option><option value="itin">ITIN</option><option value="none">No SSN / ITIN yet</option></select></div><div class="field"><label>Spouse full number</label><input type="text" inputmode="numeric" data-bind="spouseIdNumber" autocomplete="off" maxlength="11" placeholder="9 digits"></div><div class="field"><label>Spouse date of birth</label><input type="date" data-bind="spouseDob" autocomplete="bday"></div><div class="field"><label>Spouse occupation</label><input data-bind="spouseOccupation" autocomplete="organization-title"></div></div>
+        <div class="business-grid"><div class="field"><label>Spouse full name</label><input data-bind="spouseFullName" autocomplete="off"></div><div class="field"><label for="spouseEmail">Spouse email</label><input id="spouseEmail" type="email" data-bind="spouseEmail" autocomplete="email" aria-describedby="spouseEmailDuplicateError"><div id="spouseEmailDuplicateError" class="spouse-email-error" role="alert" aria-live="polite" hidden>Spouse and primary filer cannot use the same email address for e-signature invitations. Please enter a separate email for each person.</div><div id="spouseEmailMissingNote" class="small" aria-live="polite" hidden>Spouse email can be provided later. A separate email is needed for joint e-signature invitations.</div></div><div class="field"><label>Spouse SSN / ITIN status</label><select data-bind="spouseIdType"><option value="">Not applicable</option><option value="ssn">SSN</option><option value="itin">ITIN</option><option value="none">No SSN / ITIN yet</option></select></div><div class="field"><label>Spouse full number</label><input type="text" inputmode="numeric" data-bind="spouseIdNumber" autocomplete="off" maxlength="11" placeholder="9 digits"></div><div class="field"><label>Spouse date of birth</label><input type="date" data-bind="spouseDob" autocomplete="bday"></div><div class="field"><label>Spouse occupation</label><input data-bind="spouseOccupation" autocomplete="organization-title"></div></div>
         <div class="kicker" style="margin-top:16px">Dependents, if applicable</div><div class="field"><label>How many dependents are on this return?</label><select data-bind="numDeps" onchange="state.numDeps=this.value;renderReturnDependentDetails()"><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option></select></div><div id="returnDependentDetails" class="business-grid"><div class="small">Choose the number of dependents above to add complete identity fields here.</div></div>
       </div>
       <div id="phase17Interview" class="organizer-followup show">
@@ -1712,8 +1713,8 @@ details.breakdown[open] summary .tw{transform:rotate(90deg)}
           <div class="field"><label>Could you or your spouse be another person&rsquo;s qualifying child?</label><select data-bind="phase17General_qualifyingChildOfAnother"><option value="">Select</option><option value="YES">Yes</option><option value="NO">No</option><option value="UNSURE">Not sure</option></select></div>
           <div class="field"><label>Is there a custody, support, or competing-claim situation?</label><select data-bind="phase17General_competingClaimant"><option value="">Select</option><option value="YES">Yes</option><option value="NO">No</option><option value="UNSURE">Not sure</option></select></div>
           <div class="field"><label>Prior credit disallowance or IRS notice to review?</label><select data-bind="phase17General_priorCreditDisallowance"><option value="">Select</option><option value="YES">Yes</option><option value="NO">No</option><option value="UNSURE">Not sure</option></select></div>
-          <div class="field"><label>Could Head of Household apply?</label><select data-bind="phase17Credits_headOfHousehold"><option value="">Select</option><option value="YES">Yes</option><option value="NO">No</option><option value="UNSURE">Not sure</option></select></div>
-          <div class="field"><label>HOH facts: who paid household costs and who lived in the home?</label><input data-bind="phase17Credits_hohHouseholdCosts" placeholder="Factual summary, if applicable"></div>
+          <div class="field"><label>Could Head of Household apply?</label><select data-bind="phase17Credits_headOfHousehold" onchange="syncPCTHeadOfHouseholdFacts(this.value)"><option value="">Select</option><option value="YES">Yes</option><option value="NO">No</option><option value="UNSURE">Not sure</option></select></div>
+          <div class="field" id="phase17HohFacts" hidden><label>Who paid the household costs, and who lived in the home?</label><input data-bind="phase17Credits_hohHouseholdCosts" placeholder="Share the facts your preparer should review"></div>
           <div class="field"><label>Could education credit apply?</label><select data-bind="phase17Credits_educationCredit"><option value="">Select</option><option value="YES">Yes</option><option value="NO">No</option><option value="UNSURE">Not sure</option></select></div>
           <div class="field"><label>Education facts / 1098-T availability</label><input data-bind="phase17Credits_educationFacts" placeholder="Student, school, enrollment, program, 1098-T"></div>
         </div>
@@ -1923,7 +1924,7 @@ details.breakdown[open] summary .tw{transform:rotate(90deg)}
 <script src="assets/pct-intake-interview-v2.js"></script>
 <script src="assets/pct-intake-education-v2.js"></script>
 <script src="assets/pct-intake-narrative-v2.js"></script>
-<script src="assets/pct-intake-dependents-v2.js?v=20260913-intake-final"></script>
+<script src="assets/pct-intake-dependents-v2.js?v=20261218-copy-blanks"></script>
 <script src="assets/pct-intake-review-v2.js?v=20260913-intake-final"></script>
 
 <script>/* =================== i18n =================== */
@@ -2043,7 +2044,7 @@ const TAX_CONFIG = {
     brackets:{
       single:[[0,.10],[12400,.12],[50400,.22],[105700,.24],[201775,.32],[256225,.35],[640600,.37]],
       mfj:[[0,.10],[24800,.12],[100800,.22],[211400,.24],[403550,.32],[512450,.35],[768700,.37]],
-      hoh:[[0,.10],[17700,.12],[67450,.22],[105700,.24],[201775,.32],[256225,.35],[640600,.37]],
+      hoh:[[0,.10],[17700,.12],[67450,.22],[105700,.24],[201750,.32],[256200,.35],[640600,.37]],
       mfs:[[0,.10],[12400,.12],[50400,.22],[105700,.24],[201775,.32],[256225,.35],[384350,.37]],
       qss:[[0,.10],[24800,.12],[100800,.22],[211400,.24],[403550,.32],[512450,.35],[768700,.37]]
     },
@@ -2068,7 +2069,7 @@ const state = {
   firstName:"", lastName:"", email:"", phone:"", profileEmail:"", profileSsn:"", profileVerified:false, fastTrackToken:"", fastTrackProfile:null, fastTrackConfirm:{contact:"",photoId:"",ssnRecords:"",bank:"",spouse:"",dependentIds:[]}, estimateDependentsUnder17:"0", estimateDependents17Plus:"0",
   wantEstimate:"", readyUpload:"", hasNewDocs:"",
   changes:{}, estimate:null, uploadStatus:"Pending", documents:[], pendingDocument:null, documentSource:"",
-  organizerFlags:{}, organizerStep:1, intakeWizardReadyForUpload:false, businessOrganizerOpened:false, expectedChecklistOpened:false, expectedInformationSnapshot:[], activeExpectedItemId:"", organizerEmployerCount:"", organizerEmployerNames:"", organizerNotes:"", taxpayerMiddleName:"", taxpayerSuffix:"", taxpayerIdType:"", taxpayerIdNumber:"", taxpayerDob:"", taxpayerOccupation:"", taxpayerStreet:"", taxpayerCity:"", taxpayerZip:"", spouseFullName:"", spouseIdType:"", spouseIdNumber:"", spouseDob:"", spouseOccupation:"", dependentDetails:[], businessOwner:"", businessName:"", businessEin:"", businessAddress:"", businessDescription:"", businessActivityCode:"", businessGrossReceipts:"", businessCashIncome:"", business1099Income:"", businessOtherIncome:"", businessVehicleMiles:"", businessTotalVehicleMiles:"", businessHomeOfficeDetails:"", businessAssetsDetails:"", businessContractorDetails:"", businessEstimatedTaxPayments:"", businessExpense_advertising:"", businessExpense_commissionsFees:"", businessExpense_contractLabor:"", businessExpense_insurance:"", businessExpense_legalProfessional:"", businessExpense_office:"", businessExpense_rentLease:"", businessExpense_repairs:"", businessExpense_supplies:"", businessExpense_taxesLicenses:"", businessExpense_travel:"", businessExpense_meals:"", businessExpense_utilities:"", businessExpense_software:"", businessExpense_vehicleMileage:"", businessExpense_other:"", checklistResponses:{}, completenessConfirmed:false, completenessConfirmedAt:"", phase17Proceed:false, phase17ClientAttestation:false, phase17General:{}, phase17Credits:{}, phase17ScheduleC:{}, phase17PctAuthorizationAccepted:false, phase17RefundAdvanceInterest:"", phase17RefundTransferInterest:"", phase17BankConsentDecision:"", phase17SelfEmploymentInterest:"",
+  organizerFlags:{}, organizerStep:1, intakeWizardReadyForUpload:false, businessOrganizerOpened:false, expectedChecklistOpened:false, expectedInformationSnapshot:[], activeExpectedItemId:"", organizerEmployerCount:"", organizerEmployerNames:"", organizerNotes:"", taxpayerMiddleName:"", taxpayerSuffix:"", taxpayerIdType:"", taxpayerIdNumber:"", taxpayerDob:"", taxpayerOccupation:"", taxpayerStreet:"", taxpayerCity:"", taxpayerZip:"", spouseFullName:"", spouseEmail:"", spouseIdType:"", spouseIdNumber:"", spouseDob:"", spouseOccupation:"", dependentDetails:[], businessOwner:"", businessName:"", businessEin:"", businessAddress:"", businessDescription:"", businessActivityCode:"", businessGrossReceipts:"", businessCashIncome:"", business1099Income:"", businessOtherIncome:"", businessVehicleMiles:"", businessTotalVehicleMiles:"", businessHomeOfficeDetails:"", businessAssetsDetails:"", businessContractorDetails:"", businessEstimatedTaxPayments:"", businessExpense_advertising:"", businessExpense_commissionsFees:"", businessExpense_contractLabor:"", businessExpense_insurance:"", businessExpense_legalProfessional:"", businessExpense_office:"", businessExpense_rentLease:"", businessExpense_repairs:"", businessExpense_supplies:"", businessExpense_taxesLicenses:"", businessExpense_travel:"", businessExpense_meals:"", businessExpense_utilities:"", businessExpense_software:"", businessExpense_vehicleMileage:"", businessExpense_other:"", checklistResponses:{}, completenessConfirmed:false, completenessConfirmedAt:"", phase17Proceed:false, phase17ClientAttestation:false, phase17General:{}, phase17Credits:{}, phase17ScheduleC:{}, phase17PctAuthorizationAccepted:false, phase17RefundAdvanceInterest:"", phase17RefundTransferInterest:"", phase17BankConsentDecision:"", phase17SelfEmploymentInterest:"",
   amendNeed:"", amendYear:"", amendScope:"", amendState:"", amendPreparedByPct:"", amendHasFiledReturn:"", amendNotes:"", amendFee:null, amendFeeBreakdown:[],
   extEntity:"", extScope:"", extYear:"2025", extState:"", extStatus:"", extFiledLast:"", extOwe:"", extWantEstimate:"", extMissedDeadline:"",
   extWages:"", extFedWH:"", extSEIncome:"", extExpenses:"", extOtherIncome:"", extEstPayments:"",
@@ -2133,7 +2134,7 @@ function init(){
     } else if(el.tagName==='SELECT'){
       el.addEventListener('change',()=>{const k=el.getAttribute('data-bind');if(k==='numDeps'&&state.v2DependentCountRejected){delete state.v2DependentCountRejected;el.value=state.numDeps;return;}if(k==='taxYear'&&state.profileVerified)invalidateFastTrackMatch();state[k]=el.value;if(k.indexOf('ext')===0)refreshExtension();});
     } else {
-      el.addEventListener('input',()=>{const k=el.getAttribute('data-bind');if((k==='profileEmail'||k==='profileSsn')&&state.profileVerified)invalidateFastTrackMatch();state[k]=el.value; syncMirror(k,el.value); if(k.indexOf('ext')===0)refreshExtension();});
+      el.addEventListener('input',()=>{const k=el.getAttribute('data-bind');if((k==='profileEmail'||k==='profileSsn')&&state.profileVerified)invalidateFastTrackMatch();state[k]=el.value; syncMirror(k,el.value); if(k==='email'||k==='spouseEmail')updateMfjSpouseEmailValidation(); if(k.indexOf('ext')===0)refreshExtension();});
     }
   });
   // images
@@ -2174,6 +2175,7 @@ function init(){
   refreshAmended();
   translateNow();
   phase17Sync();
+  updateMfjSpouseEmailValidation();
   pctV2InstallNarrativeFoundation();
 }
 
@@ -2187,9 +2189,16 @@ function syncSeg(key,val){
     seg.querySelectorAll('.opt').forEach(o=>o.classList.toggle('sel',o.getAttribute('data-val')===val));
   });
 }
-function setSeg(key,val){state[key]=val;syncSeg(key,val);}
+function setSeg(key,val){state[key]=val;syncSeg(key,val);if(key==='filingStatus')updateMfjSpouseEmailValidation();}
 
+function syncPCTHeadOfHouseholdFacts(answer){
+  const box=$('#phase17HohFacts');if(!box)return;
+  const status=String(state.filingStatus||'').toLowerCase(), selected=String(answer??state.phase17Credits_headOfHousehold??'').toUpperCase();
+  box.hidden=!(status==='hoh'||selected==='YES'||selected==='UNSURE'||Boolean(String(state.phase17Credits_hohHouseholdCosts||'').trim()));
+}
 function onSegChange(key,val){
+  if(key==='filingStatus')syncPCTHeadOfHouseholdFacts();
+  if(key==='filingStatus')updateMfjSpouseEmailValidation();
   if(key==='incomeSource'){$('#paystubNote').style.display = val==='paystub'?'flex':'none';}
   if(key==='childcare'){$('#childcareSub').style.display = val==='yes'?'block':'none';}
   if(key==='extEntity'){$('#extBizNote').style.display = val==='business'?'block':'none';}
@@ -2207,9 +2216,29 @@ function onFlagChange(){
 }
 
 /* =================== NAVIGATION =================== */
-function showScreen(id){
+const PCT_SAVED_PROFILE_PREFILL_ENABLED=false;
+function showStandardReturningIntake(){
+  invalidateFastTrackMatch();
+  state.profileSsn='';
+  state.returningEmailCode='';
+  state.returningEmailChallengeId='';
+  state.lightweightReturningToken='';
+  state.leadType='New Client Drop-Off';
+  state.intakeWizardStep=1;
+  state.organizerStep=1;
+  state.intakeWizardReadyForUpload=false;
+  showScreen('screen-new',{returning:true});
+  return false;
+}
+function showScreen(id,{returning=false}={}){
+  if(id==='screen-returning'&&!PCT_SAVED_PROFILE_PREFILL_ENABLED){showStandardReturningIntake();return;}
   $$('.screen').forEach(s=>s.classList.remove('active'));
   $('#'+id).classList.add('active');
+  if(id==='screen-new'){
+    $('#standardIntakeKicker').textContent=returning?L('Returning Client · Step 1','Cliente que regresa · Paso 1'):L('New Client Drop-Off','Entrega de documentos para clientes nuevos');
+    $('#standardIntakeWelcome').textContent=returning?L('Welcome back! We’re glad you’re filing with us again.','¡Qué gusto tenerte de vuelta! Nos alegra que vuelvas a presentar tu declaración con nosotros.'):L('Welcome — so glad you’re here.','Bienvenido. Nos alegra que estés aquí.');
+    $('#standardIntakeWelcomeDetail').textContent=returning?L('Start at Step 1 with your current-year details. Saved-profile prefill is temporarily unavailable. You can continue with the information you have.','Comienza en el Paso 1 con los datos de este año. El autocompletado del perfil no está disponible por ahora. Puedes continuar con la información que tengas.'):L('Don’t worry about getting everything perfect. Tell me what you know, upload what you have, and I’ll take it from there.','Cuéntame lo que sabes y sube lo que tengas. Te ayudaré con lo demás.');
+  }
   window.scrollTo({top:0,behavior:'smooth'});
 }
 let phase6ClientState=null;
@@ -2296,7 +2325,7 @@ function renderReturnDependentDetails(){
 }
 function pctV2InstallNarrativeFoundation(){if(!window.PCT_INTAKE_NARRATIVE_V2?.enabled())return;window.PCT_INTAKE_DEPENDENTS_V2?.prepareCountControls?.();window.PCT_INTAKE_NARRATIVE_V2.install(state);if(!state.v2NarrativeDraftListener){state.v2NarrativeDraftListener=true;document.addEventListener('change',event=>{if(event.target?.closest?.('.pct-v2-narrative'))pctV2AgentDraftSave();});}}
 function pctV2PrepareNarrativePayload(){const foundation=window.PCT_INTAKE_NARRATIVE_V2;if(!foundation?.enabled())return {ok:true,payload:null};const prepared=foundation.prepareSubmission(state)||{};return {ok:true,payload:prepared.payload||null};}
-function pctV2OpenReview(){return window.PCT_INTAKE_REVIEW_V2?.open(state,{showScreen,edit:pctV2ReviewEdit,submitIntake});}
+function pctV2OpenReview(){if(!validateMfjSpouseEmailForSubmission())return false;return window.PCT_INTAKE_REVIEW_V2?.open(state,{showScreen,edit:pctV2ReviewEdit,submitIntake});}
 async function submitIntake(){
   if(state.intakeFinalSubmitted){showIntakeConfirmation();return {ok:true};}
   if(state.intakeFinalSubmissionInFlight)return {ok:false,message:'Your intake is already being submitted. Please wait.'};
@@ -2368,33 +2397,48 @@ function computeEstimate(){
   const fedWH=num(state.fedWithholding);
   const stateWH=num(state.stateWithholding);
 
-  // self-employment
-  const seNet=Math.max(0,num(state.seIncome)-num(state.seExpenses));
-  const seTax=seNet>400?Math.round(seNet*0.9235*0.153):0;
+  // Quick preview. W-2 Box 1 is only an approximation of Social Security wages.
+  const seNet=num(state.seIncome)-num(state.seExpenses);
+  const seEarnings=Math.max(0,seNet)*0.9235;
+  const ssWageBase={'2024':168600,'2025':176100,'2026':184500}[state.taxYear];
+  const seTax=seEarnings>=400
+    ?Math.round(Math.min(seEarnings,Math.max(0,ssWageBase-Math.max(0,wages)))*0.124+seEarnings*0.029)
+    :0;
   const halfSe=Math.round(seTax/2);
-  const qbi=seNet>0?Math.round(seNet*0.20):0;
 
   // other income (rough single bucket)
   const other=num(state.otherIncomeAmt);
 
   const totalIncome=wages+seNet+other;
   let agi=totalIncome-halfSe;
-  if(f.studentLoan) agi-=Math.min(2500, agi*0.02||2500);
+  // The quick interview records student-loan interest as a topic for review. It does not collect an eligible deduction amount.
   agi=Math.max(0,agi);
 
   // deduction
-  const married=(status==='mfj'||status==='mfs'||status==='qss');
-  let ded=cfg.std[status]||cfg.std.single;
+  const standardDeduction=cfg.std[status]||cfg.std.single;
+  // Someone who can be claimed as a dependent uses the limited basic deduction.
+  const dependentMinimum=state.taxYear==='2024'?1300:1350;
+  const earnedForDeduction=wages+Math.max(0,seNet)-halfSe;
+  let ded=state.claimedDependent==='yes'
+    ?Math.min(standardDeduction,Math.max(dependentMinimum,earnedForDeduction+450))
+    :standardDeduction;
   if(state.over65==='yes') ded+=cfg.addl[status]||cfg.addl.single;
   if(state.blind==='yes') ded+=cfg.addl[status]||cfg.addl.single;
-  // 2025-2028 OBBBA senior bonus deduction is approximated here when age 65+ is selected.
-  if(state.over65==='yes' && cfg.seniorBonus) ded += cfg.seniorBonus;
   const itemized=num(state.itemizedTotal);
   if(f.itemize && itemized>ded) ded=itemized;
+  // The quick estimate uses AGI as a proxy for Schedule 1-A MAGI and
+  // estimates the primary filer's amount. A preparer verifies SSN eligibility.
+  const seniorPhaseoutStart=status==='mfj'?150000:75000;
+  const seniorDeduction=state.over65==='yes'&&status!=='mfs'
+    ?Math.max(0,cfg.seniorBonus-Math.round(Math.max(0,agi-seniorPhaseoutStart)*0.06)):0;
 
-  let taxable=Math.max(0,agi-ded-qbi);
+  const taxableBeforeQbi=Math.max(0,agi-ded-seniorDeduction);
+  // Only preview the uncomplicated QBI case with no reported investment sale.
+  const qbiThreshold=({'2024':191950,'2025':197300,'2026':201750}[state.taxYear])*(status==='mfj'?2:1);
+  const qbi=seNet>0&&taxableBeforeQbi<=qbiThreshold&&!f.stockCrypto&&!f.k1
+    ?Math.floor(Math.min(Math.max(0,seNet-halfSe),taxableBeforeQbi)*0.20):0;
+  let taxable=Math.max(0,taxableBeforeQbi-qbi);
   let tax=bracketTax(taxable,cfg.brackets[status]||cfg.brackets.single);
-  let totalTax=tax+seTax;
 
   // dependents / credits
   const ageGroupCountsProvided=String(state.estimateDependentsUnder17||'')!==''||String(state.estimateDependents17Plus||'')!=='';
@@ -2404,43 +2448,44 @@ function computeEstimate(){
   let under17 = ageGroupCountsProvided ? estimateUnder17 : ages.filter(a=>a<17).length;
   let qualifyingEitcChildren = ageGroupCountsProvided ? 0 : ages.filter(a=>a<19).length;
   let childcareEligibleChildren = ageGroupCountsProvided ? 0 : ages.filter(a=>a<13).length;
-  let otherDeps = depCount - under17;
-  if(!ageGroupCountsProvided && depCount>0 && ages.length===0){
-    under17=depCount;
-    qualifyingEitcChildren=depCount;
-    childcareEligibleChildren=0; // do not estimate childcare credit without child ages under 13
-    otherDeps=0;
-  }
+  let otherDeps = ageGroupCountsProvided ? estimate17Plus : Math.min(depCount, ages.filter(age=>age>=17).length);
+  // Dependent counts alone do not establish age or credit eligibility.
   otherDeps=Math.max(0,otherDeps);
 
   let ctc=under17*cfg.ctc;
   let odc=otherDeps*cfg.odc;
   // CTC + ODC phaseout: $50 per $1,000 of MAGI over threshold
-  const phaseThresh=(status==='mfj'||status==='qss')?cfg.ctcPhaseMFJ:cfg.ctcPhaseSingle;
+  const phaseThresh=status==='mfj'?cfg.ctcPhaseMFJ:cfg.ctcPhaseSingle;
   if(agi>phaseThresh){
     const reduce=Math.ceil((agi-phaseThresh)/1000)*50;
     let pool=Math.max(0,(ctc+odc)-reduce);
     if(pool>=ctc){odc=pool-ctc;} else {ctc=pool;odc=0;}
   }
+  const earned=wages+seNet-halfSe;
+  // The quick intake does not collect separate spousal earnings or dependent-care benefits.
+  const childcareNeedsReview=state.childcare==='yes'&&(status==='mfj'||status==='mfs'||ageGroupCountsProvided);
   let childcareCredit=0;
-  if(state.childcare==='yes' && childcareEligibleChildren>0){
+  if(state.childcare==='yes'&&!childcareNeedsReview&&childcareEligibleChildren>0){
     const cap=childcareEligibleChildren>=2?6000:3000;
-    childcareCredit=Math.round(Math.min(num(state.childcarePaid),cap)*0.20);
+    const initialRate=state.taxYear==='2026'?50:35;
+    const firstRate=Math.max(state.taxYear==='2026'?35:20,initialRate-Math.ceil(Math.max(0,agi-15000)/2000));
+    const finalRate=state.taxYear==='2026'?Math.max(20,firstRate-Math.ceil(Math.max(0,agi-75000)/2000)):firstRate;
+    const expenses=Math.max(0,Math.min(num(state.childcarePaid),cap,earned));
+    childcareCredit=Math.min(tax,Math.round(expenses*finalRate/100));
   }
-  let educationCredit=f.education?1200:0; // rough placeholder for preview
-  const earned=wages+seNet;
+  // Education expenses and eligibility are confirmed during preparation. A checked box does not establish a dollar credit.
   const eitc=ageGroupCountsProvided ? 0 : roughEITC(cfg,status,qualifyingEitcChildren,earned,agi);
 
   // apply: nonrefundable first (childcare, education, ODC, CTC up to liability), then refundable ACTC + EITC
-  let liability=Math.max(0,totalTax);
-  const nonref=childcareCredit+educationCredit+odc;
+  let liability=Math.max(0,tax);
+  const nonref=childcareCredit+odc;
   liability=Math.max(0,liability-nonref);
   const ctcUsed=Math.min(ctc,liability);
   liability-=ctcUsed;
   const earnedForActc=Math.max(0,earned-2500);
   const tentativeActc=Math.round(earnedForActc*0.15);
   const actc=Math.min(ctc-ctcUsed, under17*cfg.actcCap, tentativeActc); // refundable portion requires earned income
-  let federalResult = fedWH + actc + eitc - liability;
+  let federalResult = fedWH + actc + eitc - liability - seTax;
 
   // state (rough)
   let stateResult=0, stateApplies=false;
@@ -2456,7 +2501,7 @@ function computeEstimate(){
   return {
     federal:Math.round(federalResult), state:Math.round(stateResult), stateApplies,
     total:Math.round(federalResult+(stateApplies?stateResult:0)),
-    agi:Math.round(agi), under17, otherDeps, eitc, ctc, childcareCredit, seNet, status
+    agi:Math.round(agi), under17, otherDeps, eitc, ctc, childcareCredit, childcareNeedsReview, seNet, seTax, qbi, seniorDeduction, status
   };
 }
 
@@ -2605,7 +2650,7 @@ function applyVerifiedAgentProfile(profile){
   if(contact&&profile.bookingUrl&&!contact.querySelector('[data-agent-book]')){const book=document.createElement('a');book.className='btn btn-gold';book.dataset.agentBook='true';book.href=profile.bookingUrl;book.target='_blank';book.rel='noopener noreferrer';book.textContent='Book ↗';book.style.marginLeft='8px';contact.appendChild(book)}
   const rule=[...document.querySelectorAll('.glam-rule')].find(x=>x.textContent.includes('Is This For You?'));if(rule){const next=rule.nextElementSibling;rule.remove();next?.remove()}
   document.querySelectorAll('.cred,.hero-billboard').forEach(x=>x.remove());
-  document.querySelectorAll('.path-card').forEach(x=>{if(/Returning Client|Secure Review/.test(x.textContent))x.remove()});
+  document.querySelectorAll('.path-card').forEach(x=>{if(/Secure Review/.test(x.textContent))x.remove()});
   document.querySelector('.path-intro p')?.remove();
   document.querySelectorAll('.chip,.efile').forEach(el=>{if(/P619F|IRS Authorized e-File Provider/.test(el.textContent||''))el.remove()});
   document.querySelectorAll('.eyebrow').forEach(el=>{if(/Tax Season 2026.*By Appointment/.test(el.textContent||''))el.remove()});
@@ -2665,6 +2710,11 @@ function businessOrganizerComplete(){
 }
 function expectedInformationSnapshot(){return (state.expectedInformationSnapshot&&state.expectedInformationSnapshot.length?state.expectedInformationSnapshot:expectedInformation()).map(x=>({id:x.id,label:x.label,detail:x.detail,critical:!!x.critical}));}
 function phase17JointReturn(){return String(state.filingStatus||'').trim().toLowerCase()==='mfj';}
+const MFJ_DUPLICATE_EMAIL_MESSAGE='Spouse and primary filer cannot use the same email address for e-signature invitations. Please enter a separate email for each person.';
+function normalizeIntakeEmail(value){return String(value||'').trim().toLowerCase();}
+function mfjSpouseEmailValidation(filingStatus,primaryEmail,spouseEmail){const primary=normalizeIntakeEmail(primaryEmail),spouse=normalizeIntakeEmail(spouseEmail),mfj=String(filingStatus||'').trim().toLowerCase()==='mfj';return {mfj,missing:mfj&&!spouse,duplicate:!!(mfj&&primary&&spouse&&primary===spouse)};}
+function updateMfjSpouseEmailValidation(){const input=$('#spouseEmail'),error=$('#spouseEmailDuplicateError'),missing=$('#spouseEmailMissingNote'),result=mfjSpouseEmailValidation(state.filingStatus,state.email,input?.value??state.spouseEmail);if(input){input.required=false;input.setAttribute('aria-required','false');input.setAttribute('aria-describedby','spouseEmailDuplicateError spouseEmailMissingNote');input.setCustomValidity(result.duplicate?MFJ_DUPLICATE_EMAIL_MESSAGE:'');if(result.duplicate)input.setAttribute('aria-invalid','true');else input.removeAttribute('aria-invalid');}if(error)error.hidden=!result.duplicate;if(missing)missing.hidden=!result.missing;return result;}
+function validateMfjSpouseEmailForSubmission(){const result=updateMfjSpouseEmailValidation();if(!result.duplicate)return true;showScreen('screen-organizer');organizerSetStep(3);const input=$('#spouseEmail');input?.scrollIntoView({behavior:'smooth',block:'center'});input?.focus({preventScroll:true});return false;}
 function phase17Set(key,value){if(key==='proceed')state.phase17Proceed=value===true;else if(key==='attestation')state.phase17ClientAttestation=value===true;else if(key==='pctAuthorization')state.phase17PctAuthorizationAccepted=value===true;phase17Sync();}
 function phase17SetConsent(key,value){state['phase17'+key.charAt(0).toUpperCase()+key.slice(1)]=String(value||'');}
 function phase17SetBankInterest(kind,value){if(kind==='refundAdvance')state.phase17RefundAdvanceInterest=value;else state.phase17RefundTransferInterest=value;phase17RenderBankConsent();}
@@ -2687,11 +2737,11 @@ function phase17RenderBankConsent(){
   box.dataset.pctTaxslayerRenderKey=renderKey;window.PCTSignaturePad?.mountAll(box);
 }
 window.addEventListener('pct-taxslayer-bank-disclosure-ready',()=>phase17RenderBankConsent());
-function phase17Sync(){const step=$('#phase17ConsentSteps');if(step)step.classList.toggle('show',!!state.phase17Proceed);$$('.phase17-joint-field').forEach(el=>el.style.display=phase17JointReturn()?'':'none');phase17RenderScheduleCInterview();phase17RenderBankConsent();if(window.PCT_INTAKE_NARRATIVE_V2?.enabled())window.PCT_INTAKE_NARRATIVE_V2.renderReturnNarratives(state);}
+function phase17Sync(){syncPCTHeadOfHouseholdFacts();const step=$('#phase17ConsentSteps');if(step)step.classList.toggle('show',!!state.phase17Proceed);$$('.phase17-joint-field').forEach(el=>el.style.display=phase17JointReturn()?'':'none');phase17RenderScheduleCInterview();phase17RenderBankConsent();if(window.PCT_INTAKE_NARRATIVE_V2?.enabled())window.PCT_INTAKE_NARRATIVE_V2.renderReturnNarratives(state);}
 function phase17InterviewPayload(){
   const collect=prefix=>Object.fromEntries(Object.keys(state).filter(key=>key.indexOf(prefix)===0).map(key=>[key.slice(prefix.length),String(state[key]||'').trim()]));
   const v2Enabled=window.PCT_INTAKE_V2_CONFIG?.enabled===true;
-  return {clientCompleted:!!state.phase17Proceed,clientAttestation:!!state.phase17ClientAttestation,general:collect('phase17General_'),credits:collect('phase17Credits_'),scheduleC:collect('phase17ScheduleC_'),dependentFacts:(state.dependentDetails||[]).slice(0,pctCommittedDependentCount()).map(d=>({...((v2Enabled&&d.v2SubjectId)?{v2SubjectId:String(d.v2SubjectId).trim()}:{}),relationship:safeTrim(d.relationship),monthsLived:safeTrim(d.monthsLived),support:safeTrim(d.supportDetails),temporaryAbsence:d.temporaryAbsence||'UNSURE',student:d.student||'UNSURE',disability:d.disability||'UNSURE',marriedJointReturn:d.marriedJointReturn||'UNSURE',competingClaimant:d.competingClaimant||'UNSURE',custodyDetails:safeTrim(d.custodyDetails)}))};
+  return {clientCompleted:!!state.phase17Proceed,clientAttestation:!!state.phase17ClientAttestation,general:collect('phase17General_'),credits:collect('phase17Credits_'),scheduleC:{...collect('phase17ScheduleC_'),selfEmploymentInterest:String(state.phase17SelfEmploymentInterest||'')},dependentFacts:(state.dependentDetails||[]).slice(0,pctCommittedDependentCount()).map(d=>({...((v2Enabled&&d.v2SubjectId)?{v2SubjectId:String(d.v2SubjectId).trim()}:{}),relationship:safeTrim(d.relationship),monthsLived:safeTrim(d.monthsLived),support:safeTrim(d.supportDetails),temporaryAbsence:d.temporaryAbsence||'UNSURE',student:d.student||'UNSURE',disability:d.disability||'UNSURE',marriedJointReturn:d.marriedJointReturn||'UNSURE',competingClaimant:d.competingClaimant||'UNSURE',custodyDetails:safeTrim(d.custodyDetails)}))};
 }
 function phase17SignatureValue(id){return window.PCTSignaturePad?.getValue(id)||{method:''};}
 function phase17HasSignature(value){return !!value&&['DRAWN','TYPED_NAME'].includes(value.method)&&((value.method==='DRAWN'&&!!value.dataUrl)||(value.method==='TYPED_NAME'&&!!String(value.typedName||'').trim()));}
@@ -2708,6 +2758,7 @@ function ownerIntakeCompletenessReview(){
   const items=[],add=(code,message,section)=>{if(!items.some(item=>item.code===code))items.push({code,message,section});};
   if(!state.taxpayerDob||!validIdChoice(state.taxpayerIdType,state.taxpayerIdNumber))add('TAXPAYER_IDENTITY_INCOMPLETE','Taxpayer identity details need Owner follow-up.','identity');
   if(phase17JointReturn()&&(!state.spouseFullName||!state.spouseDob||!validIdChoice(state.spouseIdType,state.spouseIdNumber)))add('SPOUSE_INFORMATION_INCOMPLETE','Spouse information needs Owner follow-up.','identity');
+  if(phase17JointReturn()&&!normalizeIntakeEmail(state.spouseEmail))add('SPOUSE_EMAIL_MISSING','A separate spouse email is needed before joint e-signature invitations.','identity');
   for(let i=0;i<pctCommittedDependentCount();i++){const d=state.dependentDetails[i]||{};if(!d.fullName||!d.relationship||!d.dob||!validIdChoice(d.idType,d.idNumber)){add('DEPENDENT_INFORMATION_INCOMPLETE','One or more dependent records need Owner follow-up.','dependents');break;}}
   const taxQuestionKeys=['phase17General_nonresidentAlien','phase17General_claimedByAnother','phase17General_qualifyingChildOfAnother','phase17General_competingClaimant','phase17General_priorCreditDisallowance','phase17Credits_headOfHousehold','phase17Credits_educationCredit'];
   if(taxQuestionKeys.some(key=>!String(state[key]||'').trim())||!state.phase17SelfEmploymentInterest)add('TAX_INTERVIEW_INCOMPLETE','One or more tax-interview questions were left unanswered.','tax_interview');
@@ -2776,7 +2827,7 @@ function buildLeadPayload(){
       ssn: state.taxpayerIdType === 'ssn' ? safeTrim(state.taxpayerIdNumber) : '', itin: state.taxpayerIdType === 'itin' ? safeTrim(state.taxpayerIdNumber) : '',
       dob: state.taxpayerDob || '', occupation: safeTrim(state.taxpayerOccupation), address: {street:safeTrim(state.taxpayerStreet), city:safeTrim(state.taxpayerCity), state:state.state||'', zip:safeTrim(state.taxpayerZip)}
     },
-    spouse: {fullName:safeTrim(state.spouseFullName), identificationType:state.spouseIdType||'', identificationNumber:safeTrim(state.spouseIdNumber), ssn:state.spouseIdType==='ssn'?safeTrim(state.spouseIdNumber):'', itin:state.spouseIdType==='itin'?safeTrim(state.spouseIdNumber):'', dob:state.spouseDob||'', occupation:safeTrim(state.spouseOccupation)},
+    spouse: {fullName:safeTrim(state.spouseFullName), email:safeTrim(state.spouseEmail), identificationType:state.spouseIdType||'', identificationNumber:safeTrim(state.spouseIdNumber), ssn:state.spouseIdType==='ssn'?safeTrim(state.spouseIdNumber):'', itin:state.spouseIdType==='itin'?safeTrim(state.spouseIdNumber):'', dob:state.spouseDob||'', occupation:safeTrim(state.spouseOccupation)},
     dependents: (state.dependentDetails||[]).slice(0,pctCommittedDependentCount()).map(d=>({...((window.PCT_INTAKE_V2_CONFIG?.enabled===true&&d.v2SubjectId)?{v2SubjectId:String(d.v2SubjectId).trim()}:{}),...(d.fastTrackSourceId?{fastTrackSourceId:String(d.fastTrackSourceId).trim()}:{}),fullName:safeTrim(d.fullName),relationship:safeTrim(d.relationship),monthsLived:safeTrim(d.monthsLived),supportDetails:safeTrim(d.supportDetails),identificationType:d.idType||'',identificationNumber:safeTrim(d.idNumber),ssn:d.idType==='ssn'?safeTrim(d.idNumber):'',itin:d.idType==='itin'?safeTrim(d.idNumber):'',dob:d.dob||''})),
     documents: (state.documents||[]).map(d=>({documentId:d.documentId||'',taxYear:d.taxYear||state.taxYear||'',originalFileName:d.originalFileName||'',contentType:d.contentType||'',size:Number(d.size)||0,uploadedAtClient:d.uploadedAtClient||'',uploadedBy:d.uploadedBy||'',clientLegibilityConfirmed:!!d.clientLegibilityConfirmed,expectedItemId:d.expectedItemId||'',documentType:d.documentType||'',reviewStatus:d.reviewStatus||''})),
     quickEstimateInputs: {
@@ -2854,7 +2905,7 @@ function buildLeadPayload(){
       signed:false,
       filed:false,
       honeyBookSmartFileSent:false,
-      clientPortalLoginMethod:'email_last_name_phone_last4',
+      clientPortalLoginMethod:'case_id_access_code',
       clientPortalPhoneLast4:last4,
       dashboardStatus: state.leadType==='Extension Request' ? 'Extension request received - invoice needed' : 'Lead received - official quote needed after document review'
     },
@@ -2891,7 +2942,6 @@ async function buildInitialStatusPayload(payload){
     status: 'received',
     statusLabel: 'Received',
     clientMessage: 'We received your intake or document drop-off. Your file is in the PCT Pro Services review queue.',
-    adminNotes: 'No action needed at this time. PCT will contact you if anything else is needed.',
     actionNeeded: false,
     queueNumber: null,
     isNextInLine: false,
@@ -2902,24 +2952,8 @@ async function buildInitialStatusPayload(payload){
     source: 'public_intake'
   };
 }
-async function persistStatusMirror(payload, reason){
-  if(state.statusMirrorSaved) return {ok:true,mode:'already_saved'};
-  if(!payload?.client?.emailNormalized || !payload?.client?.lastNameNormalized || !payload?.client?.phoneLast4){
-    console.warn('Status mirror skipped because lookup fields are incomplete.');
-    return {ok:false,mode:'missing_lookup_fields'};
-  }
-  try{
-    const statusPayload=await buildInitialStatusPayload(payload);
-    const result=await pctFirebase.functions.httpsCallable('savePublicIntakeStatusMirror')({leadId:payload.leadId});
-    state.statusMirrorSaved=true;
-    state.statusLookupId=String(result.data?.statusLookupId||statusPayload.statusLookupId);
-    console.info('Client status mirror created:', statusPayload.statusLookupId, reason);
-    return {ok:true,mode:'firestore_status',statusId:statusPayload.statusLookupId};
-  }catch(err){
-    console.warn('Status mirror create skipped or failed:', err.message||err);
-    return {ok:false,mode:'status_error',message:phase19PublicError(err,'Status could not be updated.')};
-  }
-}
+// Legacy contact-derived mirrors remain blocked; the secure Case ID portal reads the canonical return.
+async function persistStatusMirror(){return {ok:true,mode:'secure_portal'};}
 async function persistLead(reason){
   if(state.duplicateTaxYear)return {ok:false,mode:'duplicate_tax_year',taxYear:state.duplicateTaxYear.taxYear};
   if(state.backendSaved){
@@ -2956,7 +2990,7 @@ async function persistLead(reason){
   if(!payload)return {ok:false,mode:'payload_unavailable',message:'The intake could not be prepared. Please try again.'};
   state.lastPayload=payload;
   if(!PCT_BACKEND_CONFIG.enableFirebase){
-    console.info('Firebase disabled. Lead kept in session only:', reason, payload);
+    console.info('Firebase disabled. Intake remains in the current session.');
     return {ok:false,mode:'session_only',message:'Secure submission is unavailable'};
   }
   if(!initFirebaseIfReady()){
@@ -3059,7 +3093,10 @@ async function renderResult(forcePricing){
   state.estimate={...est,prepCost:null,forms:forms.keys,breakdown:[],pricingStatus:'loading',unmappedPricingItems:forms.unmapped};
 
   $('#resultGreeting').textContent = state.firstName? (state.firstName+L(", here\u2019s your preview",", aquí está tu vista previa")) : L("Here\u2019s your preview","Aquí está tu vista previa");
-  $('#resultWho').textContent = "Prepared as a helpful preview by PCT Pro Services \u2014 not a final return.";
+  $('#resultWho').textContent = L(
+    'This preliminary estimate leaves education credits and student loan interest for preparer review.',
+    'Esta estimación preliminar deja los créditos educativos y los intereses de préstamos estudiantiles para revisión.'
+  ) + (est.childcareNeedsReview ? L(' Your preparer will also review the dependent care credit.', ' Su preparador también revisará el crédito por cuidado de dependientes.') : '');
 
   // federal
   setNum('resFed','resFedLbl',est.federal);
@@ -3092,7 +3129,7 @@ function retryEstimatePricing(){return renderResult(true);}
 function prepareUniversalIntakeFromEstimate(){
   const f=state.flags||{},o=state.organizerFlags||(state.organizerFlags={});
   if(state.incomeSource||Number(state.numW2)>0)o.employment=true;
-  if(f.selfEmployment)o.business=true;if(f.unemployment)o.government=true;if(f.retirement||f.socialSecurity)o.retirement=true;
+  if(f.selfEmployment&&state.phase17SelfEmploymentInterest!=='NO'){o.business=true;if(!state.phase17SelfEmploymentInterest)state.phase17SelfEmploymentInterest='YES';}if(f.unemployment)o.government=true;if(f.retirement||f.socialSecurity)o.retirement=true;
   if(f.interestDividends)o.interest=true;if(f.stockCrypto){o.investments=true;o.digitalAssets=true;}if(f.rental)o.rental=true;
   if(f.education)o.education=true;if(state.childcare==='yes')o.childcare=true;if(f.marketplace)o.marketplace=true;if(f.hsa)o.hsa=true;if(f.additionalState)o.manyStates=true;
   window.pctJ1RefreshRefundOptions?.();
@@ -3347,13 +3384,15 @@ function syncFastTrackDependentReview(){
 }
 function renderFastTrackConfirmation(){const host=$('#fastTrackConfirmation'),p=state.fastTrackProfile;if(!host||!p)return;const choice=(key,label,a,b)=>'<label class="field"><span class="field-label">'+fastTrackEsc(label)+'</span><select data-fast-track-choice="'+key+'"><option value="">Choose one</option><option value="SAME">'+fastTrackEsc(a)+'</option><option value="CHANGED">'+fastTrackEsc(b)+'</option></select></label>',deps=(p.dependents||[]).map(row=>'<label class="consent-row"><input type="checkbox" data-fast-track-dependent="'+fastTrackEsc(row.dependentId)+'"> <span>'+fastTrackEsc(row.name)+' · '+fastTrackEsc(row.relationship||'Dependent')+' — claim this year</span></label>').join('');host.style.display='block';host.innerHTML='<div class="callout gold"><div><strong>Fast Track match confirmed ✓</strong><div class="small">Review the masked information from your '+fastTrackEsc(p.sourceTaxYear)+' PCT profile. Nothing below becomes current-year tax information until you confirm it.</div></div></div><div class="grid-2" style="margin-top:16px">'+choice('contact','Contact and address on file: '+[p.primary?.phone,p.primary?.email].filter(Boolean).join(' · '),'Still correct','Something changed')+(p.photoId?.onFile?choice('photoId','Photo ID on file'+(p.photoId.expirationDate?' · expires '+p.photoId.expirationDate:''),'Still current','I have a new ID'):'')+(p.ssnRecords?.onFile?choice('ssnRecords','Social Security information on file '+(p.ssnRecords.masked||'✓'),'Still current','Replacement document needed'):'')+(p.bank?.onFile?choice('bank','Bank account on file ending in '+fastTrackEsc(p.bank.accountLast4),'Use this account this year','I need to update it'):'')+(p.spouse?.onFile?choice('spouse','Spouse on file: '+fastTrackEsc(p.spouse.name||'Spouse'),'Same filing relationship','Something changed'):'')+'<label class="field"><span class="field-label">Last year you filed as '+fastTrackEsc(p.priorFilingStatus||'not recorded')+'. Confirm this year.</span><select data-fast-track-filing><option value="">Choose current-year filing status</option><option value="single">Single</option><option value="mfj">Married Filing Jointly</option><option value="hoh">Head of Household</option><option value="mfs">Married Filing Separately</option><option value="qss">Qualifying Surviving Spouse</option></select></label></div>'+(deps?'<div class="field"><span class="field-label">Prior dependents — select only those you still expect to claim</span><div class="consent">'+deps+'</div></div>':'')+(p.priorJobsForms?'<div class="profile-privacy"><strong>Prior jobs/forms reference only:</strong> '+fastTrackEsc(p.priorJobsForms)+'<br>This year’s income, forms, amounts, IP PIN, signatures, and filing choices must be provided again.</div>':'');host.querySelectorAll('[data-fast-track-choice]').forEach(el=>el.onchange=()=>{const key=el.dataset.fastTrackChoice;state.fastTrackConfirm[key]=el.value;if(key==='spouse'&&el.value==='SAME'&&p.spouse?.name)state.spouseFullName=state.spouseFullName||p.spouse.name;});host.querySelector('[data-fast-track-filing]').onchange=event=>{state.filingStatus=event.target.value;syncSeg('filingStatus',event.target.value)};host.querySelectorAll('[data-fast-track-dependent]').forEach(el=>el.onchange=()=>{state.fastTrackConfirm.dependentIds=[...host.querySelectorAll('[data-fast-track-dependent]:checked')].map(row=>row.dataset.fastTrackDependent);syncFastTrackDependentReview();});}
 async function verifyReturningProfile(){
+  if(!PCT_SAVED_PROFILE_PREFILL_ENABLED)return showStandardReturningIntake();
+
   const email=String(state.profileEmail||'').trim(),ssn=String(state.profileSsn||'').replace(/\D/g,''),status=$('#matchStatus'),input=document.querySelector('[data-bind="profileSsn"]');
   invalidateFastTrackMatch();
   if(!email || !email.includes('@') || ssn.length!==9){if(status){status.className='match-status show';status.style.background='var(--red-soft)';status.style.color='var(--red)';status.textContent='Enter the email and 9-digit Social Security number from your prior filing.';}return false;}
   state.profileSsn='';if(input)input.value='';
   if(!initFirebaseIfReady()||!pctFirebase.functions){if(status){status.className='match-status show';status.textContent='Secure Fast Track is temporarily unavailable. Please try again.';}return false;}
   if(status){status.className='match-status show';status.style.background='var(--cream)';status.style.color='var(--ink)';status.textContent='Checking your saved PCT profile securely…';}
-  try{const result=await pctFirebase.functions.httpsCallable('verifyReturningClientFastTrack')({email,ssn,currentTaxYear:String(state.taxYear||''),agentPublicId:PCT_BACKEND_CONFIG.intakeMode==='agent'?publicAgentIdFromUrl():''}),data=result.data||{};if(!data.matched){const message="We couldn't locate a previous filing using that information.\nNo worries — we'll get you started.";if(status){status.style.background='var(--red-soft)';status.style.color='var(--red)';status.textContent=message;}state.email=email;syncMirror('email',email);state.leadType='New Client Drop-Off';toast(message);showScreen('screen-new');return false;}state.profileVerified=true;state.fastTrackToken=String(data.token||'');state.fastTrackProfile=data.profile||{};const p=state.fastTrackProfile.primary||{};state.firstName=p.firstName||state.firstName;state.lastName=p.lastName||state.lastName;state.email=p.email||email;state.phone=p.phone||state.phone;['firstName','lastName','email','phone'].forEach(key=>syncMirror(key,state[key]));if(status){status.style.background='var(--green-soft)';status.style.color='var(--green)';status.textContent='Fast Track match confirmed. Review the masked saved information below.';}renderFastTrackConfirmation();return true;}catch(_){if(status){status.style.background='var(--red-soft)';status.style.color='var(--red)';status.textContent='Fast Track could not be completed securely. Please try again.';}return false;}
+  try{const result=await pctFirebase.functions.httpsCallable('verifyReturningClientFastTrack')({email,ssn,currentTaxYear:String(state.taxYear||''),agentPublicId:PCT_BACKEND_CONFIG.intakeMode==='agent'?publicAgentIdFromUrl():''}),data=result.data||{};if(!data.matched){const message="Saved-profile prefill is temporarily unavailable. Please continue with the standard intake.";if(status){status.style.background='var(--red-soft)';status.style.color='var(--red)';status.textContent=message;}state.email=email;syncMirror('email',email);state.leadType='New Client Drop-Off';toast(message);showScreen('screen-new');return false;}state.profileVerified=true;state.fastTrackToken=String(data.token||'');state.fastTrackProfile=data.profile||{};const p=state.fastTrackProfile.primary||{};state.firstName=p.firstName||state.firstName;state.lastName=p.lastName||state.lastName;state.email=p.email||email;state.phone=p.phone||state.phone;['firstName','lastName','email','phone'].forEach(key=>syncMirror(key,state[key]));if(status){status.style.background='var(--green-soft)';status.style.color='var(--green)';status.textContent='Fast Track match confirmed. Review the masked saved information below.';}renderFastTrackConfirmation();return true;}catch(_){if(status){status.style.background='var(--red-soft)';status.style.color='var(--red)';status.textContent='Fast Track could not be completed securely. Please try again.';}return false;}
 }
 function renderReturning(){
   const c=state.changes;
@@ -3377,6 +3416,8 @@ function renderReturning(){
   translateNow();
 }
 async function returningNext(){
+  if(!PCT_SAVED_PROFILE_PREFILL_ENABLED)return showStandardReturningIntake();
+
   state.leadType='Returning Client Drop-Off';
   if(!state.profileVerified){if(!await verifyReturningProfile())return;}
   if(!state.email) syncMirror('email',state.profileEmail);
@@ -3795,6 +3836,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape')closeAdmin();});
    its one-way hash, the non-sensitive draft, and protected identity data
    separately.  No permanent browser storage or URL carries workspace credentials. */
 const pctWorkspaceDraftFields=['leadType','taxYear','state','filingStatus','over65','blind','claimedDependent','incomeSource','wages','fedWithholding','stateWithholding','numW2','yearJobCount','allTaxDocsConfirmed','missingTaxDocNotes','marketplaceAwareness','marketplaceLookupPlan','numDeps','depsLived','childcare','childcarePaid','seIncome','seExpenses','otherIncomeAmt','itemizedTotal','refundProduct','contactMethod','consentContact','consentPromo','firstName','lastName','email','phone','estimateDependentsUnder17','estimateDependents17Plus','wantEstimate','readyUpload','hasNewDocs','organizerStep','intakeWizardStep','intakeWizardReadyForUpload','estimateConvertedToFiling','amendedIntakeContextPrepared','profileVerified','businessOrganizerOpened','organizerEmployerCount','organizerEmployerNames','organizerNotes','taxpayerMiddleName','taxpayerSuffix','taxpayerOccupation','taxpayerStreet','taxpayerCity','taxpayerZip','spouseFullName','spouseOccupation','businessOwner','businessName','businessAddress','businessDescription','businessActivityCode','businessGrossReceipts','businessCashIncome','business1099Income','businessOtherIncome','businessVehicleMiles','businessTotalVehicleMiles','businessHomeOfficeDetails','businessAssetsDetails','businessContractorDetails','businessEstimatedTaxPayments','businessExpense_advertising','businessExpense_commissionsFees','businessExpense_contractLabor','businessExpense_insurance','businessExpense_legalProfessional','businessExpense_office','businessExpense_rentLease','businessExpense_repairs','businessExpense_supplies','businessExpense_taxesLicenses','businessExpense_travel','businessExpense_meals','businessExpense_utilities','businessExpense_software','businessExpense_vehicleMileage','businessExpense_other','completenessConfirmed','completenessConfirmedAt','phase17Proceed','phase17ClientAttestation','phase17PctAuthorizationAccepted','phase17RefundAdvanceInterest','phase17RefundTransferInterest','phase17BankConsentDecision','phase17SelfEmploymentInterest','amendNeed','amendYear','amendScope','amendState','amendPreparedByPct','amendHasFiledReturn','amendNotes','amendFee','extEntity','extScope','extYear','extState','extStatus','extFiledLast','extOwe','extWantEstimate','extMissedDeadline','extWages','extFedWH','extSEIncome','extExpenses','extOtherIncome','extEstPayments','extFee','extCustom'];
+if(!pctWorkspaceDraftFields.includes('spouseEmail'))pctWorkspaceDraftFields.push('spouseEmail');
 const pctWorkspaceDraftObjects=['flags','changes','organizerFlags','checklistResponses','phase17General','phase17Credits','phase17ScheduleC','fastTrackConfirm','fastTrackProfile','estimate','scheduleCInterview','v2Draft','v2NarrativeAnswers'];
 const pctWorkspaceDraftArrays=['depAges','amendFeeBreakdown','extFeeBreakdown','expectedInformationSnapshot'];
 const pctWorkspaceDependentFields=['v2SubjectId','fastTrackSourceId','fullName','relationship','monthsLived','supportDetails','temporaryAbsence','student','disability','marriedJointReturn','competingClaimant','custodyDetails'];
@@ -3807,7 +3849,7 @@ function pctWorkspaceAgentId(){return PCT_BACKEND_CONFIG.intakeMode==='agent'?pu
 function pctWorkspaceSourceLink(){const url=new URL(location.href);['resumeLeadId','resumeCode','accessCode'].forEach(key=>url.searchParams.delete(key));return url.toString();}
 function pctWorkspaceError(error,fallback){return phase19PublicError(error,fallback||'Your workspace is still open here. Please try again.');}
 function pctWorkspaceMaskedEmail(email){const value=String(email||'').trim(),at=value.indexOf('@');if(at<1)return 'your email on file';return value.slice(0,1)+'•••••@'+value.slice(at+1);}
-function pctWorkspaceUploadClaimsMatch(claims,scope){return claims?.pctWorkspaceUploader===true&&String(claims.workspaceLeadId||'')===scope.leadId&&String(claims.workspaceReturnId||'')===scope.returnId&&String(claims.workspaceTaxYear||'')===scope.taxYear&&String(claims.workspaceWorkflowType||'')===scope.workflowType;}
+function pctWorkspaceUploadClaimsMatch(claims,scope){return claims?.pctWorkspaceUploader===true&&claims.workspaceTokenVersion===2&&Number(claims.workspaceUploadExpiresAtMs)>Date.now()+30000&&String(claims.workspaceLeadId||'')===scope.leadId&&String(claims.workspaceReturnId||'')===scope.returnId&&String(claims.workspaceTaxYear||'')===scope.taxYear&&String(claims.workspaceWorkflowType||'')===scope.workflowType;}
 async function pctWorkspaceAuthorizeUploads(){
   const access=state.workspaceAccess;
   if(!access?.leadId||!access?.returnId||!access?.accessCode)throw new Error('Valid Return Workspace access is required before uploading documents.');
@@ -3837,7 +3879,7 @@ function pctWorkspaceValue(value,depth){
   if(value===null||value===undefined||typeof value==='string'||typeof value==='boolean'||typeof value==='number')return value;
   if((depth||0)>4||Array.isArray(value))return Array.isArray(value)?value.map(item=>pctWorkspaceValue(item,(depth||0)+1)):null;
   if(typeof value!=='object')return null;
-  const out={};Object.keys(value).slice(0,80).forEach(key=>{if(/(ssn|itin|idnumber|identificationnumber|dob|signature|accesscode|token|password|routing|account)/i.test(key))return;out[key]=pctWorkspaceValue(value[key],(depth||0)+1);});return out;
+  const out={};Object.keys(value).slice(0,80).forEach(key=>{if(key==='ssnRecords'){if(['SAME','CHANGED'].includes(value[key]))out[key]=value[key];return;}if(/(ssn|itin|idnumber|identificationnumber|dob|signature|accesscode|token|password|routing|account)/i.test(key))return;out[key]=pctWorkspaceValue(value[key],(depth||0)+1);});return out;
 }
 function pctWorkspaceDraft(){
   const draft={workspaceDraftVersion:1};
@@ -3881,7 +3923,7 @@ async function pctWorkspaceDrainSaves(){
       result={ok:true};
     }catch(error){
       state.backendSaveMessage=pctWorkspaceError(error,'Your progress could not be saved yet. Please try again.');
-      result={ok:false,message:state.backendSaveMessage};
+      result={ok:false,message:state.backendSaveMessage,reason:String(error?.details?.reason||''),correctionRequest:request};
     }
   }
   return result;
@@ -3894,6 +3936,16 @@ function pctWorkspaceSaveDraft(){
     pctWorkspaceSaveRunner=pctWorkspaceDrainSaves().finally(()=>{pctWorkspaceSaveRunner=null;});
   }
   return pctWorkspaceSaveRunner;
+}
+async function pctWorkspaceSaveForExplicitAction(){
+  window.clearTimeout(pctWorkspaceAutosaveTimer);pctWorkspaceAutosaveTimer=null;
+  const first=await pctWorkspaceSaveDraft();
+  if(first.ok||first.reason!=='PROTECTED_IDENTITY_CONFIRMATION_REQUIRED')return first;
+  if(!window.confirm('This change removes previously saved identity or dependent details. A protected prior copy will be retained for PCT review. Save these changes?'))return {ok:false,message:'Your saved identity details were not changed.'};
+  const request=first.correctionRequest;
+  if(!request||Number(state.workspaceDraftRevision||0)!==request.expectedRevision)return {ok:false,message:'This workspace changed elsewhere. Resume it again before confirming the correction.'};
+  try{const saved=(await pctFirebase.functions.httpsCallable('savePublicTaxIntakeWorkspaceDraft')({...request,confirmProtectedIdentityCorrection:true})).data||{};if(!saved.ok)throw new Error('The workspace draft was not saved.');state.workspaceDraftRevision=Number(saved.workspaceDraftRevision);state.backendSaveMessage='Progress saved securely.';return {ok:true};}
+  catch(error){return {ok:false,message:pctWorkspaceError(error,'The change could not be saved. Please resume the workspace and try again.')};}
 }
 function pctWorkspaceQueueSave(){
   if(!state.workspaceAccess?.accessCode||state.intakeFinalSubmitted)return;
@@ -3941,7 +3993,7 @@ function pctWorkspaceShowSaved(){
 }
 async function pctWorkspaceSaveAndFinish(){
   window.clearTimeout(pctWorkspaceAutosaveTimer);pctWorkspaceAutosaveTimer=null;
-  const saved=await pctWorkspaceSaveDraft();if(!saved.ok){toast(saved.message||'Your progress could not be saved yet.');return;}
+  const saved=await pctWorkspaceSaveForExplicitAction();if(!saved.ok){toast(saved.message||'Your progress could not be saved yet.');return;}
   pctWorkspaceShowSaved();
 }
 function pctWorkspaceSetSaveButton(){
@@ -3994,7 +4046,7 @@ function pctWorkspaceConsumePortalHandoff(){
   try{const handoff=JSON.parse(raw),age=Date.now()-Number(handoff.createdAt||0),leadId=String(handoff.leadId||''),accessCode=String(handoff.accessCode||'');if(age<0||age>5*60*1000||!/^[A-Za-z0-9_-]{1,160}$/.test(leadId)||!/^[A-Za-z0-9]{8,32}$/.test(accessCode))return;const caseInput=$('#pctWorkspaceResumeCaseId'),codeInput=$('#pctWorkspaceResumeAccessCode'),button=$('#pctWorkspaceResumeButton');if(!caseInput||!codeInput||!button)return;caseInput.value=leadId;codeInput.value=accessCode;button.click();}catch(_){}
 }
 const pctWorkspaceOriginalShowScreen=showScreen;
-showScreen=function(id){pctWorkspaceOriginalShowScreen(id);pctWorkspaceSetSaveButton();if(!/^screen-(workspace-ready|save-finish-later|intake-confirmation)$/.test(String(id||'')))pctWorkspaceQueueSave();};
+showScreen=function(id,options){pctWorkspaceOriginalShowScreen(id,options);pctWorkspaceSetSaveButton();if(!/^screen-(workspace-ready|save-finish-later|intake-confirmation)$/.test(String(id||'')))pctWorkspaceQueueSave();};
 const pctWorkspaceOriginalGoUpload=goUpload;
 goUpload=function(source){if(state.workspaceAccess?.accessCode)return pctWorkspaceOriginalGoUpload(source);return pctWorkspaceBegin(()=>pctWorkspaceOriginalGoUpload(source));};
 const pctWorkspaceOriginalGoEstimate=goEstimate;
@@ -4002,11 +4054,12 @@ const pctWorkspaceOriginalPersistLead=persistLead;
 persistLead=async function(reason){if(state.workspaceAccess?.accessCode){const saved=await pctWorkspaceSaveDraft();if(reason==='native_documents_uploaded'&&saved.ok)renderTaxYearIntegrityPanel('additional',state.taxYear);return saved;}return pctWorkspaceOriginalPersistLead(reason);};
 const pctWorkspaceOriginalSubmitIntake=submitIntake;
 submitIntake=async function(){
-  if(!state.workspaceAccess?.accessCode)return pctWorkspaceOriginalSubmitIntake();
+  if(!validateMfjSpouseEmailForSubmission())return {ok:false,validationOnly:true,message:' '};
+  if(!state.workspaceAccess?.accessCode)return {ok:false,message:'Your intake session is unavailable. Please restart or resume your intake before submitting.'};
   if(state.intakeFinalSubmitted){showIntakeConfirmation();return {ok:true};}
   if(state.intakeFinalSubmissionInFlight)return {ok:false,message:'Your intake is already being submitted. Please wait.'};
   state.intakeFinalSubmissionInFlight=true;
-  try{if(state.uploadStartPersist)await state.uploadStartPersist;const uploaded=await sendDocumentsToPCT();if(!uploaded?.ok)return {ok:false,message:uploaded?.message||'Your intake could not be submitted. Please try again.'};const payload=buildLeadPayload();if(!payload)throw new Error('The intake payload could not be prepared.');const result=(await pctFirebase.functions.httpsCallable('completePublicTaxIntakeWorkspace')({leadId:state.workspaceAccess.leadId,accessCode:state.workspaceAccess.accessCode,agentPublicId:pctWorkspaceAgentId(),payload})).data||{};if(!result.ok||result.workspaceStatus!=='INTAKE_SUBMITTED')throw new Error('The intake was not submitted.');await persistStatusMirror(payload,'native_documents_uploaded');state.intakeFinalSubmitted=true;state.workspaceStatus='INTAKE_SUBMITTED';state.intakeProgress='SUBMITTED';showIntakeConfirmation();return {ok:true};}catch(error){return {ok:false,message:pctWorkspaceError(error,'Your intake could not be submitted. Your workspace remains saved; please try again.')};}finally{state.intakeFinalSubmissionInFlight=false;}
+  try{if(state.uploadStartPersist)await state.uploadStartPersist;const saved=await pctWorkspaceSaveForExplicitAction();if(!saved.ok)return saved;const uploaded=await sendDocumentsToPCT();if(!uploaded?.ok)return {ok:false,message:uploaded?.message||'Your intake could not be submitted. Please try again.'};const payload=buildLeadPayload();if(!payload)throw new Error('The intake payload could not be prepared.');const result=(await pctFirebase.functions.httpsCallable('completePublicTaxIntakeWorkspace')({leadId:state.workspaceAccess.leadId,accessCode:state.workspaceAccess.accessCode,agentPublicId:pctWorkspaceAgentId(),payload})).data||{};if(!result.ok||result.workspaceStatus!=='INTAKE_SUBMITTED')throw new Error('The intake was not submitted.');await persistStatusMirror(payload,'native_documents_uploaded');state.intakeFinalSubmitted=true;state.workspaceStatus='INTAKE_SUBMITTED';state.intakeProgress='SUBMITTED';showIntakeConfirmation();return {ok:true};}catch(error){return {ok:false,message:pctWorkspaceError(error,'Your intake could not be submitted. Your workspace remains saved; please try again.')};}finally{state.intakeFinalSubmissionInFlight=false;}
 };
 const pctWorkspaceOriginalSendDocuments=sendDocumentsToPCT;
 sendDocumentsToPCT=async function(){
