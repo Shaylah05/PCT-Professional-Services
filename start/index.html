@@ -569,6 +569,7 @@ details.breakdown[open] summary .tw{transform:rotate(90deg)}
 </style>
 <style id="agentProfileGuardStyle">html.agent-profile-pending body>*:not(#agentProfileCover):not(#agentProfileGuardStyle){display:none!important}</style>
 <link rel="stylesheet" href="/legal/legal.css">
+<script src="/assets/pct-private-document-upload.js"></script>
 </head>
 <body>
 
@@ -3181,7 +3182,7 @@ async function sendDocumentsToPCT(){
         if(d.storageStatus!=='STORED'){
           d.storageStatus='UPLOADING';d.metadataStatus='PENDING';d.uploadError='';renderDocumentList();
           if(progress)progress.textContent='Securely uploading document '+(i+1)+' of '+pending.length+'…';
-          await pctFirebase.storage.ref().child(path).put(d.file,{contentType:d.contentType,customMetadata:{leadId,returnId,taxYear,documentId:d.documentId,originalFileName:d.originalFileName,expectedItemId:d.expectedItemId||'',uploadSource:'client'}});
+          await pctUploadPrivateDocument(pctFirebase.auth.currentUser,d.file,d.contentType,{path,leadId,returnId,taxYear,documentId:d.documentId,originalFileName:d.originalFileName,expectedItemId:d.expectedItemId||'',uploadSource:'client'});
           d.storageStatus='STORED';
         }
         d.metadataStatus='SAVING';renderDocumentList();
