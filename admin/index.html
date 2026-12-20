@@ -95,6 +95,7 @@
       <div class="card-pad">
         <div class="section-title"><h3>Leads</h3><small id="leadCount">0 found</small></div>
         <div class="stat-grid" id="statsGrid"></div>
+        <details ontoggle="if(this.open) loadTiffanyDailyBriefing()"><summary>Tiffany daily briefing</summary><p id="tiffanyDailyBriefingReport" aria-live="polite"></p></details>
         <div class="field"><label>Search</label><input id="searchInput" placeholder="Name, email, phone, status..." oninput="renderLeadList()"></div>
         <div class="filters" id="filters"></div>
         <div id="leadList" class="lead-list"><div class="loading">Loading leads...</div></div>
@@ -481,6 +482,18 @@ async function saveReviewPacket(){const lead=selectedLead(),r=currentCompletedRe
 function reviewPacketIdentityHtml(r){const i=r?.reviewPacket?.identity||{};return '<div class="securebox"><h4>IDENTITY, ADDRESS & PRIOR RETURN CHECK</h4><p class="small">Record verification status and only minimum identifying references. Do not place full SSNs or full ID numbers in this packet.</p><div class="field-grid"><label>Taxpayer ID status<select id="packetTaxIdStatus"><option value="verified" '+(i.taxIdStatus==='verified'?'selected':'')+'>Verified</option><option value="needs_review" '+(i.taxIdStatus==='needs_review'?'selected':'')+'>Needs review</option><option value="not_available" '+(i.taxIdStatus==='not_available'?'selected':'')+'>No SSN / ITIN available</option></select></label><label>ID / DL status<select id="packetIdStatus"><option value="verified" '+(i.idStatus==='verified'?'selected':'')+'>Verified</option><option value="needs_review" '+(i.idStatus==='needs_review'?'selected':'')+'>Needs review</option><option value="not_provided" '+(i.idStatus==='not_provided'?'selected':'')+'>Not provided</option></select></label><label>Taxpayer ID last 4<input id="packetTaxIdLast4" maxlength="4" value="'+escapeHtml(i.taxIdLast4||'')+'"></label><label>ID / DL last 4<input id="packetIdLast4" maxlength="4" value="'+escapeHtml(i.idLast4||'')+'"></label><label>Current address<select id="packetAddressStatus"><option value="verified" '+(i.addressStatus==='verified'?'selected':'')+'>Verified</option><option value="needs_review" '+(i.addressStatus==='needs_review'?'selected':'')+'>Needs review</option><option value="not_provided" '+(i.addressStatus==='not_provided'?'selected':'')+'>Not provided</option></select></label><label>Prior returns<select id="packetPriorReturnsStatus"><option value="reviewed" '+(i.priorReturnsStatus==='reviewed'?'selected':'')+'>Reviewed / on file</option><option value="needs_review" '+(i.priorReturnsStatus==='needs_review'?'selected':'')+'>Needs review</option><option value="not_applicable" '+(i.priorReturnsStatus==='not_applicable'?'selected':'')+'>Not applicable</option></select></label></div><label>Identity / address notes<textarea id="packetIdentityNotes" rows="3">'+escapeHtml(i.notes||'')+'</textarea></label><button class="btn btn-soft" onclick="saveReviewPacketIdentity()">SAVE IDENTITY CHECK</button></div>'}
 async function saveReviewPacketIdentity(){const lead=selectedLead(),r=currentCompletedReturn;if(!lead||!r||!fb.db)return;const identity={taxIdStatus:$('packetTaxIdStatus').value,taxIdLast4:String($('packetTaxIdLast4').value||'').replace(/\D/g,'').slice(-4),idStatus:$('packetIdStatus').value,idLast4:String($('packetIdLast4').value||'').replace(/\D/g,'').slice(-4),addressStatus:$('packetAddressStatus').value,priorReturnsStatus:$('packetPriorReturnsStatus').value,notes:$('packetIdentityNotes').value.trim()};const packet={...(r.reviewPacket||{}),identity};await fb.db.collection(PCT_DASHBOARD_CONFIG.collectionName).doc(lead.id).collection('completedReturns').doc(r.id).set({reviewPacket:packet,auditHistory:firebase.firestore.FieldValue.arrayUnion({event:'Identity and prior return check updated',at:new Date().toISOString(),actorUserId:fb.user?.uid||'',returnVersion:r.returnVersion})},{merge:true});r.reviewPacket=packet;renderCompletedReturnWorkspace(lead);toast('Identity check saved')}
 function renderEmailAutomationCenter(){const host=$('detailView');if(!host||$('emailAutomationCenter'))return;const box=document.createElement('div');box.id='emailAutomationCenter';box.className='securebox';box.innerHTML='<div class="section-title"><h3>EMAIL AUTOMATION CENTER</h3><span class="tag blue">SERVER-SIDE</span></div><p class="small">Email jobs run in Firebase after the dashboard closes. Templates, triggers, branding, reminders, and delivery state are stored centrally.</p><div class="field-grid"><label>Template key<input id="emailTemplateKey" value="return_review_ready"></label><label>From / brand<input id="emailTemplateFrom" placeholder="PCT Pro Services &lt;support@pctproservices.com&gt;"></label></div><label>Subject<input id="emailTemplateSubject" value="Your PCT Pro Services return review is ready"></label><label>Text template<textarea id="emailTemplateText" rows="4">Your completed return is ready for review.\n\nOpen: {{reviewUrl}}\nCase ID: {{leadId}}\nAccess code: {{accessCode}}</textarea></label><div class="actions"><button class="btn btn-soft" onclick="saveTaxEmailTemplate()">SAVE TEMPLATE</button><button class="btn btn-ghost" onclick="previewTaxEmailTemplate()">PREVIEW</button><button class="btn btn-gold" onclick="sendTaxEmailTest()">SEND TEST EMAIL</button></div><div class="field-grid"><label>Job ID for resend/pause<input id="emailJobId"></label><label>Action<select id="emailJobAction"><option value="resend_job">Manual resend</option><option value="pause_job">Pause</option><option value="resume_job">Resume</option></select></label></div><button class="btn btn-soft" onclick="runTaxEmailJobAction()">APPLY JOB ACTION</button><div id="emailAutomationResult" class="small" style="margin-top:10px"></div></div>';host.appendChild(box)}
+async function loadTiffanyDailyBriefing(){
+  const out=$('tiffanyDailyBriefingReport'),uid=fb.auth?.currentUser?.uid;
+  if(!out||!uid||!fb.functions)return;
+  out.textContent='Loading office briefing…';
+  try{
+    const result=(await fb.functions.httpsCallable('manageTaxEmailAutomation')({action:'get_tiffany_daily_briefing'})).data?.briefing;
+    if(fb.auth?.currentUser?.uid!==uid||!out.isConnected)return;
+    if(!result?.officeDate){out.textContent='The scheduled briefing is unavailable.';return;}
+    const count=value=>Number.isFinite(Number(value))?Math.max(0,Number(value)):0;
+    out.textContent=result.officeDate+' (Eastern). Intakes: '+count(result.intakes)+', documents: '+count(result.documents)+', messages: '+count(result.messages)+', signatures verified: '+count(result.signaturesVerified)+', payments recorded: '+count(result.paymentsRecorded)+'. Open review tasks: '+count(result.openReviewTasks)+(result.reviewTasksMayHaveMore?'+':'')+', overdue: '+count(result.overdueReviewTasks)+', open alerts: '+count(result.openAlerts)+(result.alertsMayHaveMore?'+':'')+'.'+(result.activityMayHaveMore?' Activity counts cover the most recent 50 events.':'');
+  }catch(_){if(fb.auth?.currentUser?.uid===uid&&out.isConnected)out.textContent='The office briefing could not be loaded.';}
+}
 async function emailAutomationCall(payload){if(!fb.functions){toast('Secure Functions are not available.');return null}try{return (await fb.functions.httpsCallable('manageTaxEmailAutomation')(payload)).data}catch(e){toast(pctFriendlyError(e,'Email automation action failed.'));return null}}
 async function saveTaxEmailTemplate(){const result=await emailAutomationCall({action:'save_template',templateKey:$('emailTemplateKey').value,from:$('emailTemplateFrom').value,subject:$('emailTemplateSubject').value,text:$('emailTemplateText').value});if(result)$('#emailAutomationResult').textContent='Template saved: '+result.templateKey}
 function previewTaxEmailTemplate(){const vars={reviewUrl:'https://www.pctquickfile.com/pct-check-my-return-prep-status',leadId:'EXAMPLE-CASE',accessCode:'EXAMPLE-CODE'};let text=$('emailTemplateText').value.replace(/\{\{\s*([A-Za-z0-9_]+)\s*\}\}/g,(_,key)=>vars[key]||'');$('#emailAutomationResult').textContent='Preview: '+text}
@@ -541,7 +554,33 @@ function toggleSensitiveField(key){const d=currentWorkbenchDocument(),ref=fieldB
 function addSensitiveRevealControls(){document.querySelectorAll('.guidance-field[data-field-key]').forEach(row=>{const key=row.dataset.fieldKey,d=currentWorkbenchDocument(),ref=fieldByGuidanceKey(d,key);if(!ref.field?.sensitive||row.querySelector('.sensitive-toggle'))return;const button=document.createElement('button');button.className='btn btn-ghost btn-sm sensitive-toggle';button.textContent=revealedSensitiveFields.has(ref.field)?'HIDE':'REVEAL';button.onclick=()=>toggleSensitiveField(key);row.querySelector('.guidance-field-actions')?.prepend(button)})}
 function uploadSourceLabel(d){if(d?.uploadSource==='agent'||d?.uploadedByRole==='preparer'||String(d?.uploadedBy||'').includes('preparer'))return 'Agent Upload';if(d?.uploadSource==='client'||d?.uploadedBy==='client_intake')return 'Client Upload';return 'Source not recorded'}
 function originalDocumentPath(d){return String(d?.originalStoragePath||d?.storagePath||'')}
-async function resolveStorageDocumentUrl(path){const storagePath=String(path||'');if(!storagePath||!fb.storage)throw new Error('Original document storage path is unavailable');return fb.storage.ref().child(storagePath).getDownloadURL()}
+async function resolveStorageDocumentUrl(path) {
+  const storagePath = String(path || '').trim();
+  const bucket = String(PCT_DASHBOARD_CONFIG.firebaseConfig.storageBucket || '');
+  const user = fb.auth?.currentUser;
+  const selected = selectedLead()?.id;
+  const selectedReturn = typeof currentCompletedReturn === 'undefined' ? null : currentCompletedReturn?.returnId || currentCompletedReturn?.id;
+  if (!storagePath || !user || !/^[a-z0-9.-]+$/.test(bucket)) throw new Error('Sign in to open the protected document.');
+
+  const url = `https://firebasestorage.googleapis.com/v0/b/${encodeURIComponent(bucket)}/o/${encodeURIComponent(storagePath)}?alt=media`;
+  const token = await user.getIdToken();
+  const response = await fetch(url, {
+    headers:{Authorization:`Firebase ${token}`}, cache:'no-store', redirect:'error', referrerPolicy:'no-referrer',
+    signal:AbortSignal.timeout(30000)
+  });
+  if (!response.ok) throw new Error('The protected document could not be read for this session.');
+  const file = await response.blob();
+  const currentReturn = typeof currentCompletedReturn === 'undefined' ? null : currentCompletedReturn?.returnId || currentCompletedReturn?.id;
+  if (fb.auth?.currentUser?.uid !== user.uid || selectedLead()?.id !== selected || currentReturn !== selectedReturn) {
+    throw new Error('Select the document again in the current session.');
+  }
+
+  const embeddable = ['application/pdf','image/jpeg','image/png','text/plain','text/csv'];
+  const type = file.type.toLowerCase().split(';')[0];
+  const media = URL.createObjectURL(embeddable.includes(type) ? file : file.slice(0,file.size,'application/octet-stream'));
+  setTimeout(() => URL.revokeObjectURL(media), 10*60*1000);
+  return media;
+}
 async function resolveOriginalDocumentUrl(document){return resolveStorageDocumentUrl(originalDocumentPath(document))}
 function addDocumentSourceAndOriginalControls(docs){const side=document.querySelector('#workbenchSide');const viewer=document.querySelector('#workbenchViewer');const d=currentWorkbenchDocument();if(side&&!side.querySelector('.document-source-meta')){const meta=document.createElement('div');meta.className='securebox document-source-meta';meta.innerHTML='<strong>'+escapeHtml(uploadSourceLabel(d))+'</strong><br>Original upload is immutable. Corrections are stored separately from the source document.';side.prepend(meta)}if(viewer&&!viewer.parentElement.querySelector('.original-document-actions')){const actions=document.createElement('div');actions.className='actions original-document-actions';actions.innerHTML='<button class="btn btn-soft btn-sm" onclick="downloadActiveOriginal()">DOWNLOAD ORIGINAL</button><span class="small">'+escapeHtml(d?.originalFileName||'Original document')+'</span>';viewer.parentElement.appendChild(actions)}document.querySelectorAll('.guidance-field[data-field-key]').forEach(row=>{const key=row.dataset.fieldKey,ref=fieldByGuidanceKey(d,key);if(ref.field?.needsReconciliation&&!row.querySelector('.reconciliation-warning')){const note=document.createElement('div');note.className='small reconciliation-warning';note.textContent='RE-ANALYSIS DIFFERENCE — CHECK SOURCE DOCUMENT';row.querySelector('.extracted-value')?.appendChild(note)}});const table=document.querySelector('.document-table');if(table&&!table.dataset.sourceEnhanced){const head=table.tHead?.rows[0];if(head){const th=document.createElement('th');th.textContent='Uploaded by';head.insertBefore(th,head.cells[head.cells.length-1])}Array.from(table.tBodies?.[0]?.rows||[]).forEach((row,index)=>{const cell=row.insertCell(row.cells.length-1);cell.textContent=uploadSourceLabel(docs[index]||{});row.appendChild(cell)});table.dataset.sourceEnhanced='true'}}
 async function downloadActiveOriginal(){const d=currentWorkbenchDocument();if(!d){toast('Original document is unavailable');return}try{const url=await resolveOriginalDocumentUrl(d),a=document.createElement('a');a.href=url;a.download=d.originalFileName||'original-document';a.target='_blank';a.rel='noopener noreferrer';document.body.appendChild(a);a.click();a.remove();toast('ORIGINAL DOWNLOAD STARTED')}catch(e){toast('Original download failed: '+pctFriendlyError(e))}}
@@ -2267,6 +2306,100 @@ function downloadSelectedJson(){const lead=selectedLead(); if(!lead){toast('Sele
   }
   if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',clearOnAuthChange,{once:true});else clearOnAuthChange();
   window.addEventListener('pagehide',()=>{view=null;active=null});
+})();
+</script>
+<script id='pct-submitted-recovery-control'>
+/* The existing exact-return workspace provides the displayed scope. */
+(function bindSubmittedWorkspaceRecovery() {
+  const render = renderCompletedReturnWorkspace;
+  let active = null;
+  const pending = new Set();
+
+  function selectedScope() {
+    const lead = selectedLead();
+    const record = currentCompletedReturn;
+    const uid = fb.auth?.currentUser?.uid;
+    const leadId = String(lead?.id || '');
+    const returnId = String(record?.returnId || record?.id || '');
+    const taxYear = String(record?.taxYear || '');
+    if (!uid || !leadId || !returnId || !/^(19|20)\d{2}$/.test(taxYear) || !fb.functions ||
+        currentCompletedReturnLeadId !== leadId || lead.currentReturnId !== returnId || record.currentReturn !== true ||
+        record.workspaceStatus !== 'INTAKE_SUBMITTED' || record.clientReviewAccessIssuedBy !== 'workspace_creation' ||
+        record.clientReviewAccessRequestId || record.permissionToFile?.current?.requestId) return null;
+    return {uid, leadId, returnId, taxYear};
+  }
+
+  function clear() {
+    if (active) active.output.textContent = '';
+    active = null;
+  }
+
+  function stillSelected(panel) {
+    const current = selectedScope();
+    return active === panel && panel.output.isConnected && current &&
+      Object.keys(panel.scope).every(key => current[key] === panel.scope[key]);
+  }
+
+  renderCompletedReturnWorkspace = function (...args) {
+    observeOwner();
+    clear();
+    const result = render.apply(this, args);
+    const host = document.getElementById('completedReturnWorkspace');
+    const scope = selectedScope();
+    if (!host || !scope) return result;
+
+    const box = document.createElement('section');
+    box.className = 'securebox';
+    const heading = document.createElement('h4');
+    heading.textContent = 'Client workspace access';
+    const action = document.createElement('button');
+    action.type = 'button';
+    action.className = 'btn btn-soft';
+    action.textContent = 'Recover workspace access';
+    const output = document.createElement('p');
+    output.setAttribute('aria-live', 'polite');
+    box.append(heading, action, output);
+    host.append(box);
+    const panel = {output, scope};
+    const key = JSON.stringify(scope);
+    active = panel;
+
+    action.addEventListener('click', async () => {
+      if (action.disabled || pending.has(key) || !stillSelected(panel)) return;
+      const {leadId, returnId, taxYear} = scope;
+      if (!window.confirm(`After verifying the client’s identity, replace workspace access for tax year ${taxYear}? The previous code will stop working.`) || !stillSelected(panel)) return;
+      action.disabled = true;
+      pending.add(key);
+      output.textContent = 'Creating a new access code…';
+      try {
+        const {data} = await fb.functions.httpsCallable('generateClientReviewAccessCode')({leadId,returnId,taxYear,purpose:'WORKSPACE_RECOVERY'});
+        if (!stillSelected(panel)) return;
+        if (data?.ok !== true || data.leadId !== leadId || data.returnId !== returnId || data.taxYear !== taxYear ||
+            data.emailQueued !== false || !/^[A-F0-9]{16}$/.test(data.code) || !Number.isInteger(data.expiresInHours)) {
+          throw new Error('Unexpected recovery response');
+        }
+        output.textContent = `Case ID ${leadId}. Access Code ${data.code}. Valid for ${data.expiresInHours} hours. Share only through the verified secure client channel.`;
+      } catch {
+        if (stillSelected(panel)) output.textContent = 'This recovery could not be confirmed. Review the selected case before trying again.';
+      } finally {
+        pending.delete(key);
+        if (stillSelected(panel)) action.disabled = false;
+      }
+    });
+    return result;
+  };
+
+  let observedAuth;
+  function observeOwner() {
+    if (!fb.auth || observedAuth === fb.auth) return;
+    observedAuth = fb.auth;
+    observedAuth.onAuthStateChanged(user => {
+      if (active?.scope.uid !== user?.uid) clear();
+    });
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', observeOwner, {once:true});
+  else observeOwner();
+  window.addEventListener('pagehide', clear);
 })();
 </script>
 </body>
