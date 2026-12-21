@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://www.gstatic.com; style-src 'unsafe-inline'; connect-src https://identitytoolkit.googleapis.com https://securetoken.googleapis.com https://www.googleapis.com; img-src 'self' data:; frame-src 'none'; base-uri 'none'; form-action 'none'; object-src 'none'">
+<title>PCT | Staff sign-in</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f4ef;color:#221c18;font:16px/1.46 system-ui,sans-serif}main{max-width:470px;margin:5vh auto;padding:22px}header{font:700 25px Georgia,serif;display:flex;align-items:center;gap:12px;margin:0 0 20px}header span{background:#261c17;color:#f4ce89;border-radius:12px;padding:11px}header small{font:600 13px system-ui;letter-spacing:.08em;color:#625044}section{padding:clamp(20px,5vw,32px);border-radius:20px;background:#fff;border:1px solid #e5ddd1;box-shadow:0 12px 35px #4129190b}h1{font:600 28px/1.1 Georgia,serif;margin:0 0 14px}p{margin:0 0 17px}label{display:block;font-size:14px;font-weight:650;margin:13px 0 6px}input,button{display:block;width:100%;height:48px;padding:0 12px;border-radius:10px;border:1px solid #ae9d8c;font:inherit}button{cursor:pointer;font-weight:700;background:#251b16;color:#fff;border:none;margin:18px 0 0}button:disabled{opacity:.6;cursor:wait}button.light{background:#f4efe8;color:#31231a;margin-top:8px}summary,a{color:#6c431e;font-weight:600}details{margin-top:18px;font-size:14px}summary{cursor:pointer}details p{margin:10px 0}#note{color:#864022;font-weight:600;font-size:14px;margin-top:12px;overflow-wrap:anywhere}#note:empty{display:none}#qr{display:block;max-width:100%;margin:8px auto;width:214px}#setupKey{font:16px monospace;overflow-wrap:anywhere;user-select:all}#otp{letter-spacing:4px;text-align:center;font-size:21px}[hidden]{display:none!important}footer{margin-top:18px;font-size:13px;color:#66564c}input:focus,button:focus-visible,summary:focus-visible{outline:3px solid #b27c3a;outline-offset:3px}@media(max-width:520px){main{margin:0 auto;padding:13px}header{margin-bottom:12px}main section{padding:20px}}
+</style>
+<script defer src="./qr.js"></script>
+<script type="module" src="./access.js"></script>
+</head><body><main><header><span>PCT</span><small>PROFESSIONAL SERVICES</small></header><section>
+<h1 id="title">Staff sign-in</h1>
+<form id="login" action="/" method="post" autocomplete="on">
+<p>Use your existing PCT staff account. Have your authenticator app ready.</p>
+<label for="email">Staff email</label><input id="email" type="email" required autocomplete="username" maxlength="254">
+<label for="password">Password</label><input id="password" type="password" required autocomplete="current-password">
+<button id="submit" disabled>Sign in</button>
+</form>
+<form id="verify" hidden action="/" method="post">
+<div id="enroll" hidden><p>Open your authenticator app. Add an account and scan the QR code below. Keep it private.</p>
+<canvas id="qr" aria-label="Private authenticator setup code"></canvas><details id="manual"><summary>Enter a setup key instead</summary><p>Choose a time-based key in your app.</p><div id="setupKey"></div></details></div>
+<p id="hint">Enter the current code for PCT in your authenticator app.</p>
+<label for="otp">Six-digit authenticator code</label><input id="otp" inputmode="numeric" autocomplete="one-time-code" type="text" pattern="[0-9]{6}" maxlength="6" required>
+<button id="check">Verify code</button><button id="cancel" type="button" class="light">Start over</button></form>
+<p id="note" role="status" aria-live="polite">Connecting securely…</p>
+<details><summary>Can’t sign in?</summary><p>Check your phone’s automatic date and time and try a fresh code. A password reset will not replace your authenticator. If you lost your device, ask the authorized PCT administrator to verify your identity in person or through a previously verified contact. For the owner account, use the separate Google Cloud administrator recovery process.</p><p>Never send a password, setup key, QR image or verification code.</p><button type="button" class="light" id="reset">Request a password reset</button></details>
+</section><footer>Staff access only. Clients can return to <a href="/">PCT Quick File</a>.</footer></main></body></html>
