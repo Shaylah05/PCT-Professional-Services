@@ -37,6 +37,11 @@
 #pctVault .vfilter select{max-width:290px}
 #pctVault .vsecret{padding:16px;background:#f2f6f4;font-family:monospace;overflow-wrap:anywhere;font-size:16px;user-select:all}
 #pctVault .vfile iframe{display:block;width:100%;min-height:58vh;border:1px solid var(--v-line);background:white}
+#pctVault .vfile iframe.vprint{position:fixed;top:0;left:0;pointer-events:none;min-height:0;width:1px;height:1px;opacity:0;border:0}
+#pctVault .vpages{max-height:70vh;overflow:auto;background:#e2e8e7;border:1px solid var(--v-line);border-radius:6px}
+#pctVault .vpages canvas{display:block;width:100%;height:auto;margin:auto;background:#fff}
+#pctVault .vpages.vzoom canvas{width:180%;min-width:790px;max-width:none}
+#pctVault .vfile .vbar button{min-width:0}
 #pctVault .vfile img{max-width:100%;height:auto}
 #pctVault .vfile pre{white-space:pre-wrap;font:15px/1.55 system-ui,sans-serif;overflow-wrap:anywhere;padding:20px;color:var(--v-ink);background:white;border-radius:8px}
 @media(max-width:800px){#pctVault{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;border-radius:0}#pctVault .vhead,#pctVault .vstrip,#pctVault .vscroll{padding:12px}#pctVault h2{font-size:20px}#pctVault .vrow,#pctVault .vhero{flex-wrap:wrap;gap:8px;padding:12px}#pctVault .vfilter select{max-width:100%;flex:1;min-width:110px}#pctVault .vrow .vbar{width:100%}#pctVault .vpanel{padding:12px}#pctVault button{padding:9px;font-size:13px}#pctVault .vk{font-size:10px;letter-spacing:.8px}#pctVault .vnotice{padding:8px 12px}}
