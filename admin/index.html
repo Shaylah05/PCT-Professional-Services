@@ -75,6 +75,12 @@
         <a class="pct-master-admin-card dark" href="/launch-readiness"><span class="pct-master-admin-icon">✅</span><span><strong>Launch Ready</strong><small>System Readiness</small></span><span class="pct-master-admin-arrow">↗</span></a>
         <a class="pct-master-admin-card dark" href="/status-audit"><span class="pct-master-admin-icon">🔎</span><span><strong>Status Audit</strong><small>Return Status Oversight</small></span><span class="pct-master-admin-arrow">↗</span></a>
       </div>
+      <details id="tiffanySmsInbox" style="margin-top:18px;padding:16px 20px;border:1px solid #c8d5d0;border-radius:14px;background:white;color:#153b34" ontoggle="if(this.open)loadTiffanySmsInbox()">
+        <summary style="font-weight:800;cursor:pointer">Tiffany SMS Inbox</summary>
+        <p>One approved test only. Outbound SMS is off.</p>
+        <div id="tiffanySmsResult" aria-live="polite"></div>
+        <button type="button" class="btn btn-ghost" style="margin-top:12px;color:#153b34;border:1px solid #9eb6ac" onclick="loadTiffanySmsInbox()">Refresh inbox</button>
+      </details>
     </div>
   </section>
 
@@ -266,6 +272,7 @@ function isMasterAdminAccount(user,claims){
   return claims?.admin===true || claims?.role==='master_admin' || configured;
 }
 function resetMasterAdminView(){
+  clearTiffanySmsInbox();
   fb.isMasterAdmin=false; fb.claims={};
   $('userStatus').textContent='Not signed in';
   document.querySelectorAll('[data-admin-menu],[data-agent-menu]').forEach(element=>element.classList.add('hidden'));
@@ -283,6 +290,7 @@ async function handleAuthState(user){
   const priorUser=fb.user;
   if(!user&&fb.auth?.currentUser?.uid&&fb.isMasterAdmin&&fb.auth.currentUser.uid===priorUser?.uid)return;
   const authStateVersion=++fb.authStateVersion;
+  clearTiffanySmsInbox();
   fb.user=user;
   if(!user){resetMasterAdminView();return;}
   try{
@@ -483,6 +491,41 @@ async function saveReviewPacket(){const lead=selectedLead(),r=currentCompletedRe
 function reviewPacketIdentityHtml(r){const i=r?.reviewPacket?.identity||{};return '<div class="securebox"><h4>IDENTITY, ADDRESS & PRIOR RETURN CHECK</h4><p class="small">Record verification status and only minimum identifying references. Do not place full SSNs or full ID numbers in this packet.</p><div class="field-grid"><label>Taxpayer ID status<select id="packetTaxIdStatus"><option value="verified" '+(i.taxIdStatus==='verified'?'selected':'')+'>Verified</option><option value="needs_review" '+(i.taxIdStatus==='needs_review'?'selected':'')+'>Needs review</option><option value="not_available" '+(i.taxIdStatus==='not_available'?'selected':'')+'>No SSN / ITIN available</option></select></label><label>ID / DL status<select id="packetIdStatus"><option value="verified" '+(i.idStatus==='verified'?'selected':'')+'>Verified</option><option value="needs_review" '+(i.idStatus==='needs_review'?'selected':'')+'>Needs review</option><option value="not_provided" '+(i.idStatus==='not_provided'?'selected':'')+'>Not provided</option></select></label><label>Taxpayer ID last 4<input id="packetTaxIdLast4" maxlength="4" value="'+escapeHtml(i.taxIdLast4||'')+'"></label><label>ID / DL last 4<input id="packetIdLast4" maxlength="4" value="'+escapeHtml(i.idLast4||'')+'"></label><label>Current address<select id="packetAddressStatus"><option value="verified" '+(i.addressStatus==='verified'?'selected':'')+'>Verified</option><option value="needs_review" '+(i.addressStatus==='needs_review'?'selected':'')+'>Needs review</option><option value="not_provided" '+(i.addressStatus==='not_provided'?'selected':'')+'>Not provided</option></select></label><label>Prior returns<select id="packetPriorReturnsStatus"><option value="reviewed" '+(i.priorReturnsStatus==='reviewed'?'selected':'')+'>Reviewed / on file</option><option value="needs_review" '+(i.priorReturnsStatus==='needs_review'?'selected':'')+'>Needs review</option><option value="not_applicable" '+(i.priorReturnsStatus==='not_applicable'?'selected':'')+'>Not applicable</option></select></label></div><label>Identity / address notes<textarea id="packetIdentityNotes" rows="3">'+escapeHtml(i.notes||'')+'</textarea></label><button class="btn btn-soft" onclick="saveReviewPacketIdentity()">SAVE IDENTITY CHECK</button></div>'}
 async function saveReviewPacketIdentity(){const lead=selectedLead(),r=currentCompletedReturn;if(!lead||!r||!fb.db)return;const identity={taxIdStatus:$('packetTaxIdStatus').value,taxIdLast4:String($('packetTaxIdLast4').value||'').replace(/\D/g,'').slice(-4),idStatus:$('packetIdStatus').value,idLast4:String($('packetIdLast4').value||'').replace(/\D/g,'').slice(-4),addressStatus:$('packetAddressStatus').value,priorReturnsStatus:$('packetPriorReturnsStatus').value,notes:$('packetIdentityNotes').value.trim()};const packet={...(r.reviewPacket||{}),identity};await fb.db.collection(PCT_DASHBOARD_CONFIG.collectionName).doc(lead.id).collection('completedReturns').doc(r.id).set({reviewPacket:packet,auditHistory:firebase.firestore.FieldValue.arrayUnion({event:'Identity and prior return check updated',at:new Date().toISOString(),actorUserId:fb.user?.uid||'',returnVersion:r.returnVersion})},{merge:true});r.reviewPacket=packet;renderCompletedReturnWorkspace(lead);toast('Identity check saved')}
 function renderEmailAutomationCenter(){const host=$('detailView');if(!host||$('emailAutomationCenter'))return;const box=document.createElement('div');box.id='emailAutomationCenter';box.className='securebox';box.innerHTML='<div class="section-title"><h3>EMAIL AUTOMATION CENTER</h3><span class="tag blue">SERVER-SIDE</span></div><p class="small">Email jobs run in Firebase after the dashboard closes. Templates, triggers, branding, reminders, and delivery state are stored centrally.</p><div class="field-grid"><label>Template key<input id="emailTemplateKey" value="return_review_ready"></label><label>From / brand<input id="emailTemplateFrom" placeholder="PCT Pro Services &lt;support@pctproservices.com&gt;"></label></div><label>Subject<input id="emailTemplateSubject" value="Your PCT Pro Services return review is ready"></label><label>Text template<textarea id="emailTemplateText" rows="4">Your completed return is ready for review.\n\nOpen: {{reviewUrl}}\nCase ID: {{leadId}}\nAccess code: {{accessCode}}</textarea></label><div class="actions"><button class="btn btn-soft" onclick="saveTaxEmailTemplate()">SAVE TEMPLATE</button><button class="btn btn-ghost" onclick="previewTaxEmailTemplate()">PREVIEW</button><button class="btn btn-gold" onclick="sendTaxEmailTest()">SEND TEST EMAIL</button></div><div class="field-grid"><label>Job ID for resend/pause<input id="emailJobId"></label><label>Action<select id="emailJobAction"><option value="resend_job">Manual resend</option><option value="pause_job">Pause</option><option value="resume_job">Resume</option></select></label></div><button class="btn btn-soft" onclick="runTaxEmailJobAction()">APPLY JOB ACTION</button><div id="emailAutomationResult" class="small" style="margin-top:10px"></div></div>';host.appendChild(box)}
+let tiffanySmsRequest=0;
+function clearTiffanySmsInbox(){
+  tiffanySmsRequest++;
+  document.getElementById('tiffanySmsInbox').open=false;
+  document.getElementById('tiffanySmsResult').replaceChildren();
+}
+async function loadTiffanySmsInbox(){
+  const box=document.getElementById('tiffanySmsResult'),user=fb.auth?.currentUser;
+  const version=fb.authStateVersion,request=++tiffanySmsRequest;
+  const active=()=>request===tiffanySmsRequest&&version===fb.authStateVersion&&fb.isMasterAdmin&&user&&user===fb.auth?.currentUser;
+  box.replaceChildren();
+  if(!active())return;
+  box.textContent='Checking for the approved test…';
+  try{
+    const token=await user.getIdToken();
+    if(!active())return;
+    const response=await fetch('https://us-central1-pct-tax-return-review.cloudfunctions.net/telnyxSmsWebhook',{
+      headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'
+    });
+    if(!response.ok)throw Error();
+    const data=await response.json();
+    if(!active())return;
+    if(data?.ok!==true||!Array.isArray(data.items)||data.items.length>1)throw Error();
+    if(!data.items.length){box.textContent='No verified test message yet.';return;}
+    const item=data.items[0],when=new Date(item.received);
+    if(!item.controlled||item.status!=='OPEN'||item.category!=='OWNER_REVIEW'||item.channel!=='SUPPORT_SMS'||!Number.isFinite(when.getTime()))throw Error();
+    const title=document.createElement('strong'),message=document.createElement('p'),draft=document.createElement('p');
+    title.textContent='Owner review requested · '+when.toLocaleString();
+    message.textContent='Verified test match · PCT fictional test only: Is a home-office expense deductible?';
+    draft.textContent='Unsent draft · '+item.suggestion;
+    box.replaceChildren(title,message,draft);
+  }catch{
+    if(active())box.textContent='The owner inbox is unavailable. Check your sign-in and try again.';
+  }
+}
 async function loadTiffanyDailyBriefing(){
   const out=$('tiffanyDailyBriefingReport'),uid=fb.auth?.currentUser?.uid;
   if(!out||!uid||!fb.functions)return;
