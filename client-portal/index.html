@@ -469,9 +469,9 @@
         if(!view){card.classList.add("hidden");return}
         card.classList.remove("hidden");host.replaceChildren();form.replaceChildren();
         const result=document.createElement("div");result.className="return-actions-grid";
-        result.innerHTML='<section class="return-requirement"><span class="small">RETURN RESULT</span><h3>'+(view.returnResult?.type==="REFUND"?"ESTIMATED REFUND":"BALANCE DUE")+'</h3><strong style="font-size:28px">'+money(view.returnResult?.amountCents)+'</strong></section><section class="return-requirement"><span class="small">FINAL TAX PREPARATION FEE</span><h3>PCT PREPARATION FEE</h3><strong style="font-size:28px">'+money(view.finalPreparationFeeCents)+'</strong></section>';
+        result.innerHTML='<section class="return-requirement"><span class="small">RETURN RESULT</span><h3>'+(preparedResultLabel(view.returnResult))+'</h3><strong style="font-size:28px">'+money(view.returnResult?.amountCents)+'</strong></section><section class="return-requirement"><span class="small">FINAL TAX PREPARATION FEE</span><h3>PCT PREPARATION FEE</h3><strong style="font-size:28px">'+money(view.finalPreparationFeeCents)+'</strong></section>';
         const status=document.createElement("p");status.innerHTML='<span class="requirement-status '+(view.clientRequirementsComplete?"complete":"waiting")+'">'+String(view.status||"WAITING_ON_CLIENT").replaceAll("_"," ")+'</span>';
-        const note=document.createElement("p");note.className="small";note.textContent=view.returnResult?.type==="AMOUNT_DUE"?"Your completed return shows a balance due. IRS payment choices remain separate from the PCT preparation fee.":"Your refund and PCT preparation fee are separate amounts.";
+        const note=document.createElement("p");note.className="small";note.textContent=view.returnResult?.amountCents>0&&view.returnResult?.type==="REFUND"?"Your refund and PCT preparation fee are separate amounts.":"Any IRS payment is separate from the PCT preparation fee.";
         host.append(result,status,note);
         if(view.taxSlayerUpdateRequired){const warn=document.createElement("div");warn.className="msg";warn.textContent="TAXSLAYER UPDATE REQUIRED — Your preparer must apply your changed choice in TaxSlayer before transmission.";host.append(warn)}
         const complete=view.contact?.address?.street&&view.contact?.primaryPhone&&(!view.identity?.required||view.identity?.received);
@@ -741,6 +741,12 @@
           $("finmsg").textContent = err(e);
         }});
       }
+      function preparedResultLabel(result){
+        const amount=result?.amountCents;
+        if(!Number.isSafeInteger(amount)||amount<0)return "RETURN RESULT PENDING";
+        if(amount===0)return "NO REFUND OR BALANCE DUE";
+        return result.type==="REFUND"?"FINAL PREPARED REFUND":result.type==="AMOUNT_DUE"?"BALANCE DUE":"RETURN RESULT PENDING";
+      }
       function renderPreparationFees() {
         const view = s.prepayment,
           payment = view?.payment || {},
@@ -771,7 +777,7 @@
           const total = document.createElement("p");
           total.textContent = "FINAL TAX PREPARATION FEE " + money(payment.invoice.grossAmountCents) + (payment.invoice.priorPaymentCreditCents ? " · EXTENSION FEE ALREADY PAID −" + money(payment.invoice.priorPaymentCreditCents) : "") + (payment.invoice.discountAmountCents ? " · PAY NOW DISCOUNT −" + money(payment.invoice.discountAmountCents) : "") + " · REMAINING PREPARATION BALANCE " + money(payment.invoice.amountCents);
           host.append(total);
-          if (payment.canPay && payment.paymentLink) {
+          if (payment.canPay===true && typeof payment.paymentLink==="string" && /^https:\/\/www\.pctquickfile\.com\/pay\?p=[A-Za-z0-9_-]{32,128}$/.test(payment.paymentLink)) {
             const link = document.createElement("a");
             link.href = payment.paymentLink;
             link.target = "_blank";
@@ -824,9 +830,14 @@
           note.textContent = description;
           form.append(button, note);
         };
-        add("REFUND_ADVANCE", "Refund Advance", "Available only with an eligible bank account selected for refund delivery. No online card payment is required.", options.refundAdvance?.available);
-        add("PAY_BY_REFUND", "Pay By Refund", "Your preparation fees are handled through the eligible refund-payment process. No online card payment is required.", options.payByRefund?.available);
-        add("PAY_INVOICE", "Pay Invoice / Pay Upfront", "Pay your exact confirmed preparation-fee invoice securely by card.", options.payInvoice?.available);
+        add("REFUND_ADVANCE", "Refund Advance", "Available only with an eligible bank account selected for refund delivery. No online card payment is required.", !view.payment?.directPaymentRequired&&options.refundAdvance?.available===true&&options.refundAdvance?.availabilityVerified===true&&view.refundDelivery?.directDepositSelected===true);
+        const transfer=options.payByRefund||{}, invoice=options.payInvoice||{};
+        const directOnly=view.payment?.directPaymentRequired===true;
+        const canTransfer=!directOnly&&transfer.available===true&&transfer.feeDisclosureVerified===true&&Boolean(transfer.feeDisclosure?.trim());
+        const vip=invoice.vipApplied===true&&invoice.discountPercent===20;
+        add("PAY_BY_REFUND","Pay by Refund", "No Pay Today discount applies. "+String(transfer.feeDisclosure||""),canTransfer);
+        const offer=vip?"Your verified VIP discount applies to eligible PCT fees.":invoice.discountPercent===10&&view.workflowType!=="EXTENSION"&&!directOnly?"Pay Today saves 10% on eligible PCT fees.":"Review the exact amount before paying.";
+        add("PAY_INVOICE","Pay by card with Stripe",offer+" Secure checkout opens in a new tab. Return here for payment confirmation.",invoice.available===true);
         if (!form.querySelector("button")) form.textContent = "Payment options will be available after your tax professional confirms the current return details.";
       }
       function renderPartnerProducts() {
