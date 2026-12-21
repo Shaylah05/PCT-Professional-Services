@@ -159,6 +159,29 @@
       }
     </style>
   <link rel="stylesheet" href="/legal/legal.css">
+<style>
+#pctOwnerIntakeNotice{width:min(650px,calc(100% - 20px));max-width:100%;max-height:94vh;max-height:94dvh;padding:clamp(14px,3vw,27px);margin:auto;overflow:auto;overscroll-behavior:contain;border:1px solid #bba16a;border-radius:16px;box-sizing:border-box;background:#fffdf9;color:#183330}
+#pctOwnerIntakeNotice::backdrop{background:#0a232caa}
+#pctOwnerIntakeNotice form{padding:0;margin:0}
+.pctNotice{color:#1b3434;background:#fffdf9;overflow-wrap:anywhere;font:400 16px/1.44 system-ui,sans-serif;text-align:left}
+.pctNotice h2{font:700 clamp(21px,4vw,28px)/1.24 Georgia,serif;margin:0 0 10px;color:#12463f;text-transform:none}
+.pctNotice p{margin:10px 0;color:#223e3b;font:inherit}
+.pctNotice ul{padding-inline-start:1.1em;list-style:disc;margin:12px 0}
+.pctNotice li{display:list-item;margin:0 0 9px}
+.pctNotice li::marker{color:#187669}
+.pctNotice strong,.pctNotice a{color:#104e47}
+.pctNotice li strong{display:block}
+.pctNotice .pctHelp{font-size:14px}
+.pctNotice .pctEstimate{display:block;min-height:44px;width:100%;text-align:left;padding:10px 12px;font:600 15px/1.4 system-ui,sans-serif;color:#0c5f50;border-radius:9px;background:#e5f3ec;border:1px solid #cde7dc;cursor:pointer;white-space:normal}
+.pctNoticeAck{display:flex;align-items:flex-start;gap:10px;font:600 15px/1.45 system-ui,sans-serif;color:#183330;margin:16px 0;cursor:pointer;background:#f0f6f3;padding:12px;border-radius:10px}
+.pctNoticeAck input[type=checkbox]{flex:0 0 20px;width:20px;height:20px;margin:0;accent-color:#146555}
+#pctOwnerIntakeNotice .pctActions{display:flex;gap:10px;flex-wrap:wrap}
+#pctOwnerIntakeNotice .pctActions button{flex:1 1 119px;min-height:46px;padding:10px;white-space:normal;letter-spacing:normal;font:600 16px/1.35 system-ui,sans-serif;border-radius:10px;cursor:pointer}
+#pctOwnerIntakeNotice #pctOwnerIntakeNoticeContinue{flex-grow:2;background:#145e51;color:white;border:1px solid #145e51}
+#pctOwnerIntakeNotice #pctOwnerIntakeNoticeContinue:disabled{opacity:.55;cursor:default}
+#ptf .pctNotice{padding:16px;border:1px solid #cfddd7;border-radius:10px;margin-bottom:16px}
+#ptf .pctNoticeAck input{display:block}
+</style>
 </head>
   <body>
     <header>Secure Client Portal</header>
@@ -275,8 +298,18 @@
           <h1 id="doctitle"></h1>
           <div id="docbody"></div>
           <div id="ptf" class="hidden">
-            <h3>Return information</h3>
+            <section class="pctNotice" aria-labelledby="pctPtfNoticeTitle" data-notice="pct-owner-intake-notice-v4">
+  <h2 id="pctPtfNoticeTitle">Let’s Get Tax Season Started! 💚</h2>
+  <p>We’re excited to help you file with confidence. Here’s what you should know before getting started.</p>
+  <ul><li><strong>Free tax preparation quotes</strong> See your estimated preparation cost before committing. There’s no charge for a quote.</li><li><strong>Official tax documents</strong> Start with the documents you have. Paycheck stubs cannot replace required official tax forms.</li><li><strong>Pay by Refund</strong> For eligible current-year returns only at PCT. If available, an optional Refund Transfer through Green Dot Bank, Member FDIC, deducts authorized preparation charges and bank fees from your refund. This is a deposit service. You can pay directly instead.</li><li><strong>Optional refund advance loan</strong> Fast Cash Advance is a loan against your expected refund, separate from your IRS refund. At participating offices, First Century Bank, N.A., Member FDIC, offers $500–$7,000 at 35.99% APR, subject to program availability and lender approval. The bank decides the amount. Principal, interest and applicable charges reduce your remaining refund. You can prepare and file without applying. Approval, loan amount and funding time are never guaranteed.</li><li><strong>Already filed or applied elsewhere?</strong> If you filed a return or applied for or received a refund advance through another office for the same year, contact PCT before continuing.</li><li><strong>You’re in control</strong> We’ll confirm your final fee and payment method before filing. Submitting intake does not authorize filing. You’ll separately review your return, complete Permission to File and sign required documents. This notice does not apply for a bank product or authorize disclosure of your tax information.</li></ul>
+  <p>Not quite ready? You can still explore our free Refund Estimator.</p>
+  <p>Please note that PCT will review your intake before accepting your engagement.</p><p class="pctHelp"><a href="/support/" target="_blank" rel="noopener noreferrer">Contact PCT</a> &nbsp;·&nbsp; <a href="/terms/" target="_blank" rel="noopener noreferrer">Terms of Use</a> &nbsp;·&nbsp; <a href="/privacy/" target="_blank" rel="noopener noreferrer">Privacy Policy</a></p>
+ </section>
+            <h3>Review your fee and payment method</h3>
             <div id="ptfinfo"></div>
+            <p id="pctBankReview"></p>
+            <label class="pctNoticeAck"><input type="checkbox" autocomplete="off" id="pctNoticeRead"><span>I have read and understand this notice.</span></label>
+            <label class="pctNoticeAck"><input type="checkbox" autocomplete="off" id="pctFeeAgreed"><span id="pctFeeLabel">I confirm the fee and payment method shown.</span></label>
             <p id="ptfSignatureGuidance" class="small"></p>
             <label
               ><input id="ack" type="checkbox" class="check" /> I understand
@@ -542,9 +575,9 @@
           actions.append(getCopy,requestCopy);host.append(heading,notice,actions,copyNote);return;
         }
         heading.textContent="TAX SOFTWARE RETURN SIGNATURES";
-        notice.textContent="ONE LAST STEP — SIGN YOUR TAX RETURN. Did you receive the separate TaxSlayer signature invitation? Your official tax return and any required 7216 or bank documents are signed in that secure TaxSlayer package. Check your inbox, spam, and junk folders.";
+        notice.textContent="ONE LAST STEP — SIGN YOUR TAX RETURN. Find your separate TaxSlayer invitation, open it securely and review and sign all required documents. Confirm only after you have signed. PCT will verify completion independently. Your official tax return and any required 7216 or bank documents are signed in that secure TaxSlayer package. Check your inbox, spam, and junk folders.";
         const actions=document.createElement("div"),yes=document.createElement("button"),no=document.createElement("button"),status=document.createElement("div"),help=document.createElement("div");
-        actions.className="actions";yes.type="button";yes.className="btn btn-gold";yes.textContent="YES — COMPLETED";yes.onclick=()=>external("YES",{},yes);no.type="button";no.className="btn btn-soft";no.textContent="NO — I NEED HELP";no.onclick=()=>renderSignatureHelpForm(help,status);status.className="msg";help.className="hidden";actions.append(yes,no);host.append(heading,notice,actions,status,help);
+        actions.className="actions";yes.type="button";yes.className="btn btn-gold";yes.textContent="I FOUND THE EMAIL AND SIGNED IN TAXSLAYER";yes.onclick=()=>external("YES",{},yes);no.type="button";no.className="btn btn-soft";no.textContent="NO — I NEED HELP";no.onclick=()=>renderSignatureHelpForm(help,status);status.className="msg";help.className="hidden";actions.append(yes,no);host.append(heading,notice,actions,status,help);
         if(signature.status==="NEEDS_AGENT_REVIEW"){const sent=document.createElement("p");sent.className="small";sent.textContent="UPDATE SENT ✓ Your tax preparer has been notified."+(signatureHelpLabel(signature.helpReason)?" Requested help: "+signatureHelpLabel(signature.helpReason)+".":"");host.insertBefore(sent,actions);}
       }
       function renderSignatureHelpForm(host,status){
@@ -796,7 +829,7 @@
         if (["PAY_BY_REFUND","REFUND_TRANSFER","BANK_PRODUCT"].includes(payment.method)) {
           host.append(document.createTextNode("PAYMENT METHOD: Pay from refund. No payment is due through PCT today. Funding is pending and is not implied by this selection."));
         } else if (payment.method === "REFUND_ADVANCE") {
-          host.append(document.createTextNode("Refund Advance ✓ Your preparation fees will be handled through the applicable refund-product process. Funding is pending."));
+          host.append(document.createTextNode("Refund advance loan requested. A request does not mean the lender has approved or funded a loan. Funding is pending."));
         } else {
           host.append(document.createTextNode("Choose how you would like to pay your tax preparation fees."));
         }
@@ -806,6 +839,9 @@
         host.append(document.createElement("br"), button);
       }
       function paymentForm() {
+        const product=s.prepayment?.options?.refundAdvance, timing=product?.timing;
+        const pctTransferEnabled=s.prepayment?.options?.payByRefund?.authorized===true;
+        const pctAdvanceEnabled=(timing==="PRE_ACK"&&product.preAckAuthorized===true&&product.postAckAuthorized===false)||(timing==="POST_ACK"&&product.postAckAuthorized===true&&product.preAckAuthorized===false);
         const view = s.prepayment,
           options = view.options || {},
           form = $("prepPaymentForm");
@@ -825,12 +861,12 @@
           note.textContent = description;
           form.append(button, note);
         };
-        add("REFUND_ADVANCE", "Refund Advance", "Available only with an eligible bank account selected for refund delivery. No online card payment is required.", !view.payment?.directPaymentRequired&&options.refundAdvance?.available===true&&options.refundAdvance?.availabilityVerified===true&&view.refundDelivery?.directDepositSelected===true);
+        add("REFUND_ADVANCE", "Optional refund advance loan", "Optional loan against the expected refund. The bank decides eligibility and amount. Review the lender’s separate terms, cost and consent forms. You can file without borrowing.", pctAdvanceEnabled&&!view.payment?.directPaymentRequired&&options.refundAdvance?.available===true&&options.refundAdvance?.availabilityVerified===true&&view.refundDelivery?.directDepositSelected===true);
         const transfer=options.payByRefund||{}, invoice=options.payInvoice||{};
         const directOnly=view.payment?.directPaymentRequired===true;
-        const canTransfer=!directOnly&&transfer.available===true&&transfer.feeDisclosureVerified===true&&Boolean(transfer.feeDisclosure?.trim());
+        const canTransfer=pctTransferEnabled&&!directOnly&&transfer.available===true&&transfer.feeDisclosureVerified===true&&Boolean(transfer.feeDisclosure?.trim());
         const vip=invoice.vipApplied===true&&invoice.discountPercent===20;
-        add("PAY_BY_REFUND","Pay by Refund", "No Pay Today discount applies. "+String(transfer.feeDisclosure||""),canTransfer);
+        add("PAY_BY_REFUND","Pay by Refund", "Optional Refund Transfer. Authorized fees come out of your refund. This does not apply for a loan. "+String(transfer.feeDisclosure||""),canTransfer);
         const offer=vip?"Your verified VIP discount applies to eligible PCT fees.":invoice.discountPercent===10&&view.workflowType!=="EXTENSION"&&!directOnly?"Pay Today saves 10% on eligible PCT fees.":"Review the exact amount before paying.";
         add("PAY_INVOICE","Pay by card with Stripe",offer+" Secure checkout opens in a new tab. Return here for payment confirmation.",invoice.available===true);
         if (!form.querySelector("button")) form.textContent = "Payment options will be available after your tax professional confirms the current return details.";
@@ -1007,7 +1043,16 @@
       }
       async function encodeDocumentFiles(input){const files=[...(input?.files||[])].slice(0,3),out=[];for(const file of files){if(!["application/pdf","image/png","image/jpeg","image/webp"].includes(file.type)||file.size>3*1024*1024)throw new Error("Use a PDF, JPG, PNG, or WEBP file no larger than 3 MB.");const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||"").split(",").pop());r.onerror=()=>reject(new Error("That file could not be read."));r.readAsDataURL(file)});out.push({name:file.name,contentType:file.type,dataBase64:data});}return out;}
       async function submitDocumentRequest(request,info,files,button){return once("document-request:"+request.requestId,button,async()=>{const message=$("documentRequestMsg");message.textContent="Submitting securely…";try{const attachments=await encodeDocumentFiles(files);await c.submitDocumentRequest({...args(),requestId:request.requestId,enteredInformation:info?.value||"",attachments});message.textContent="Submitted ✓ Your tax professional has been notified.";s.documentRequests=(await c.documentRequests(args())).data;renderDocumentRequests();renderClientNextAction();}catch(e){message.textContent=err(e,"We couldn’t submit that item. Your information is still here; check it and try again.");}})}
+      function ptfAcceptance(){
+        const a=s.reviewedPrice,b=s.packet?.permissionToFile?.review;
+        if(!a||!b||a.reviewKey!==b.reviewKey||a.feeCents!==b.feeCents||a.method!==b.method||a.year!==b.year||a.version!==b.version||a.version!=="pct-owner-intake-notice-v4"||s.packet?.leadId!==s.item?.leadId||s.packet?.returnId!==s.item?.returnId||String(s.packet.taxYear)!==a.year||s.packet.clientActions?.pct?.canSignPermissionToFile!==true)return null;
+        if(!$("pctNoticeRead").checked||!$("pctFeeAgreed").checked||!$("ack").checked)return null;
+        return {accepted:true,feeConfirmed:true,version:a.version,year:a.year,feeCents:a.feeCents,method:a.method,reviewKey:a.reviewKey}
+      }
       function doc(x) {
+        s.reviewedPrice=null;
+        for(const id of ["pctNoticeRead","pctFeeAgreed","ack"]){$(id).checked=false;$(id).onchange=null}
+        $("docmsg").textContent="";
         s.doc = x;
         $("doctitle").textContent = x.title;
         $("docbody").replaceChildren(
@@ -1025,9 +1070,23 @@
           const addQuoteRow=(label,value,total=false)=>{const row=document.createElement("div"),left=document.createElement("span"),right=document.createElement("strong");row.className="quote-row"+(total?" total":"");left.textContent=label;right.textContent=value;row.append(left,right);info.append(row);};
           addQuoteRow("Tax year",quote.taxYear);addQuoteRow("Return result",(quote.result?.type==="REFUND"?"Refund ":"Amount Due ")+money(quote.result?.amountCents));
           (quote.baseFeeLines||[]).forEach(line=>addQuoteRow(line.label,money(line.amountCents)));(quote.additionalFees||[]).forEach(line=>addQuoteRow(line.label,money(line.amountCents)));
-          addQuoteRow("FINAL CLIENT PRICE",money(quote.totalPreparationFeeCents),true);
+          const r=quote.review;
+          const methods={PAY_INVOICE:"Direct payment",PAY_BY_REFUND:"Pay by Refund · Refund Transfer",REFUND_TRANSFER:"Pay by Refund · Refund Transfer",REFUND_ADVANCE:"Refund advance loan"};
+          const valid=r?.version==="pct-owner-intake-notice-v4"&&r.year===String(quote.taxYear)&&Number.isSafeInteger(r.feeCents)&&r.feeCents>=0&&!!methods[r.method]&&!!r.reviewKey;
+          if(valid)s.reviewedPrice={...r};
+          if(valid&&Number.isSafeInteger(quote.originalEligiblePreparationFeeCents)&&quote.originalEligiblePreparationFeeCents>r.feeCents)addQuoteRow("Discount applied","−"+money(quote.originalEligiblePreparationFeeCents-r.feeCents));
+          addQuoteRow("Final PCT preparation fee",valid?money(r.feeCents):"Awaiting confirmation",true);
+          addQuoteRow("Payment method",valid?methods[r.method]:"Return to payment review");
+          $("pctFeeLabel").textContent=valid?"I confirm the "+money(r.feeCents)+" PCT fee and payment by "+methods[r.method]+".":"Fee and payment method must be confirmed first.";
+          $("pctFeeAgreed").disabled=!valid;
+          $("pctBankReview").textContent=valid?"":"Review your payment choice and any separate requirements before signing.";
+          if(valid&&r.charges){
+            for(const [key,label] of Object.entries({refundCents:"Expected refund",transferFee:"Refund Transfer fee",secondRefundFee:"Additional refund fee",otherCharges:"Other authorized charges",advancePrincipal:"Loan principal",financeCharge:"Loan finance charge",otherDeductions:"Other known deductions"}))addQuoteRow(label,money(r.charges[key]));
+            addQuoteRow("Estimated remaining refund",money(r.remainingCents),true);
+            $("pctBankReview").textContent="Review the separate official bank application, itemized fees and taxpayer consents in TaxSlayer. The bank receives the refund and disburses the balance. Offsets or delays may change the balance and may leave charges or loan interest due. PCT confirmation does not replace any bank or tax-information disclosure authorization.";
+          }
           const workflow=s.ptfWorkflow||{},contact=workflow.contact||{},address=contact.address||{},identity=workflow.identity||{};
-          addQuoteRow("Bank product / direct pay choice",workflow.payment?.method?workflow.payment.method.replaceAll("_"," "):"Not selected");
+          
           addQuoteRow("Refund delivery",workflow.refundDelivery?workflow.refundDelivery.replaceAll("_"," "):"Not selected");
           if(workflow.bankDetailsMasked)addQuoteRow("Bank details",workflow.bankDetailsMasked);
           addQuoteRow("Residential address",[address.street,address.city,address.state,address.zip].filter(Boolean).join(", ")||"Not provided");
@@ -1035,11 +1094,13 @@
           if(identity.required)addQuoteRow("ID details",identity.received?[identity.idType?.replaceAll("_"," "),identity.idNumberMasked].filter(Boolean).join(" · "):"Required");
           if(workflow.citizenship?.required)addQuoteRow("Citizenship",[workflow.citizenship.status?.replaceAll("_"," "),workflow.citizenship.country].filter(Boolean).join(" · "));
           addQuoteRow("Optional products",(workflow.optionalProducts||[]).map(item=>item.replaceAll("_"," ")).join(", ")||"None selected");
-          addQuoteRow("Official 7216",workflow.official7216?.status?.replaceAll("_"," ")||"NOT REQUIRED");
+          addQuoteRow("Official 7216",workflow.official7216?.status?.replaceAll("_"," ")||(r?.charges?"Verify signed bank consents separately":"Check requirements with PCT"));
           addQuoteRow("TaxSlayer signature status",workflow.externalTaxSignature?.status?.replaceAll("_"," ")||"NOT ANSWERED");
           const pctAction=s.packet?.clientActions?.pct||{};
           $("ptfSignatureGuidance").textContent=pctAction.state==="PAYMENT_REQUIRED"?pctAction.detail:"PCT Permission to File and tax-software return signatures are tracked as separate requirements.";
-          $("sign").disabled=pctAction.canSignPermissionToFile===false;
+          const check=()=>{$("sign").disabled=!ptfAcceptance()};
+          for(const id of ["pctNoticeRead","pctFeeAgreed","ack"])$(id).onchange=check;
+          check();
           $("sign").textContent=pctAction.state==="PAYMENT_REQUIRED"?"PAYMENT REQUIRED":"SIGN & CONTINUE";
         } else {
           $("sign").disabled=false;$("sign").textContent="SIGN & CONTINUE";
@@ -1058,8 +1119,11 @@
       }
       async function sign() {
         return once("sign-pct-document",$("sign"),async()=>{try {
+          const acceptance=s.doc.documentId==="permission_to_file"?ptfAcceptance():null;
+          if(s.doc.documentId==="permission_to_file"&&!acceptance)throw new Error("Review the current fee, payment method and notice before signing.");
           let r = (
             await c.sign({
+              ...(acceptance?{noticeAcceptance:acceptance}:{}),
               ...args(),
               documentId: s.doc.documentId,
               acknowledgesPreTransmission: $("ack")?.checked === true,

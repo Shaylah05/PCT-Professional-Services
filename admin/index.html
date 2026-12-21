@@ -2343,6 +2343,90 @@ function downloadSelectedJson(){const lead=selectedLead(); if(!lead){toast('Sele
       (typeof selectedLeadId==='undefined'||selectedLeadId===leadId);
   }
 
+  function ownerInterviewDraft(intake,year,flags=[]){
+    if(intake?.source!=='RETURN_SNAPSHOT'||!Array.isArray(intake.sections)||!/^20\d{2}$/.test(String(year)))return null;
+    const sections=new Map(intake.sections.map(s=>[s.id,s.answers||[]]));
+    const answers=new Map((sections.get('filingAnswers')||[]).map(a=>[a.label,a.value]));
+    if(!answers.size||sections.size!==intake.sections.length)return null;
+    const open=new Set(),reports=[],fact=(label,value)=>{
+      const v=String(value??'').replace(/\s+/g,' ').trim();
+      if(!v||/^(UNSURE|UNKNOWN|MAYBE|NOT_SURE|NOT SURE|PENDING|NEEDS_REVIEW|UNDETERMINED)$/i.test(v)){open.add('Clarify '+label.toLowerCase()+'.');return}
+      if(/@|https?:|(?:\d[ .()-]*){7}|\/\d{1,2}\/|<|>|(?:access code|ssn|routing|account number|pin)\b/i.test(v)||v.length>155){open.add('Review '+label.toLowerCase()+' in the full record.');return}
+      reports.push(label+' — '+v+'.');
+    };
+    const filing=String(answers.get('Filing status reported')||'').toUpperCase();
+    fact('Filing status',filing);
+    const hoh=String(answers.get('Possible Head of Household')||'').toUpperCase();
+    if((filing==='HOH'&&hoh!=='YES')||(hoh==='YES'&&filing!=='HOH'))open.add('Reconcile the filing status and household interview before entering the return.');
+    if(filing==='MFJ'&&!sections.has('joint'))open.add('Confirm the missing spouse information in this return.');
+    if(filing==='HOH'||/^YES$/i.test(answers.get('Possible Head of Household')||'')){
+      fact('Household costs and residents',answers.get('Household costs and residents'));
+      open.add('Verify filing status, qualifying person, residency and more than half of household upkeep.');
+    }
+    if(answers.has('Claim by another person'))fact('Can be claimed by another person',answers.get('Claim by another person'));
+    if(answers.has('Competing claim or custody issue'))fact('Competing claim or custody issue',answers.get('Competing claim or custody issue'));
+    if(/^YES$/i.test(answers.get('Competing claim or custody issue')))open.add('Identify the competing claimant and document how the issue was resolved.');
+    if(/^YES$/i.test(answers.get('Prior disallowance or notice')))open.add('Review the prior notice and record the outcome.');
+    if(answers.has('Prior disallowance or notice'))fact('Prior disallowance or notice',answers.get('Prior disallowance or notice'));
+    if(answers.has('Self-employment response')){
+      const s=answers.get('Self-employment response');fact('Self-employment',s);
+      if(/^YES$/i.test(String(s)))open.add('Reconcile receipts and expenses against the business records.');
+    }
+    if(answers.has('Education credit response'))fact('Education credit response',answers.get('Education credit response'));
+    if(/^YES$/i.test(answers.get('Education credit response')||'')){
+      fact('Education facts',answers.get('Education facts'));
+      open.add('Review enrollment, eligible costs and scholarships against supporting records.');
+    }
+    const keys=[...sections.keys()];
+    if(keys.filter(k=>/^person\d+$/.test(k)).length!==keys.filter(k=>/^dependentFacts\d+$/.test(k)).length)open.add('Reconcile each dependent with an individual interview before copying dependent answers.');
+    for(const [id,rows] of sections){
+      if(/^dependentFacts\d+$/.test(id)){
+        const section=intake.sections.find(s=>s.id===id);
+        if(/Confirm which dependent/i.test(section.title)){open.add('Match unassigned interview facts to the correct dependent.');continue}
+        const n=Number(id.replace(/\D/g,''))+1;
+        for(const k of ['Relationship','Months in home','Support','Student','Competing claimant']){
+          const a=rows.find(r=>r.label===k);
+          if(a)fact('Dependent interview '+n+' · '+k,a.value);
+          else if(k==='Relationship'||k==='Months in home'||k==='Support')open.add('Dependent interview '+n+' needs '+k.toLowerCase()+'.');
+        }
+        open.add('Verify relationship, residency, support and competing claims for each dependent.');
+      }
+      if(id==='checklistDetails'&&rows.some(r=>/Client note/.test(r.label)||!/^(PROVIDED|UPLOADED|COMPLETE|NOT_APPLICABLE)$/i.test(String(r.value))))open.add('Resolve document checklist items and review the client’s notes.');
+    }
+    if(Array.isArray(flags)&&flags.includes('ADDITIONAL_INTERVIEW_REQUIRED'))open.add('Complete the additional interview and record the answers.');
+    if(Array.isArray(flags)&&flags.includes('SCHEDULE_C_RECORDKEEPING_REVIEW'))open.add('Check how the business records were maintained.');
+    const chunks=[];const heading=year+' · Client reported ';
+    for(const s of reports){
+      if(!chunks.length||chunks.at(-1).length+s.length+1>300)chunks.push(heading+s);
+      else chunks[chunks.length-1]+=' '+s;
+    }
+    return {chunks,open:[...open]};
+  }
+  function appendOwnerInterviewDraft(output,view,active){
+    const draft=ownerInterviewDraft(view.intake,active?.taxYear,view.flags);
+    if(!draft)return;
+    const box=document.createElement('details'),title=document.createElement('summary');
+    title.textContent='Interview note drafts and follow-up questions';box.append(title);
+    const add=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;box.append(e);return e};
+    add('p','Review the statements against this return. Keep the interview date, source, questions, answers, evidence and resolution in the full record. The 300-character copy size is a PCT setting. Check the remaining space in ProWeb before pasting.');
+    for(const [i,chunk] of draft.chunks.entries()){
+      add('p',chunk);
+      const button=add('button','Copy statement '+(i+1)+' · '+chunk.length+' characters');
+      button.type='button';button.className='btn btn-soft';
+      button.onclick=async()=>{
+        if(!box.isConnected||!fb.isMasterAdmin||!view.uid||fb.auth?.currentUser?.uid!==view.uid||view.key!==active.key)return;
+        if(typeof selectedLeadId!=='undefined'&&selectedLeadId!==active.leadId)return;
+        if(typeof currentCompletedReturn!=='undefined'&&(!currentCompletedReturn||String(currentCompletedReturn.returnId||currentCompletedReturn.id||'')!==active.returnId||String(currentCompletedReturn.taxYear||'')!==active.taxYear))return;
+        try{await navigator.clipboard.writeText(chunk);button.textContent='Copied statement '+(i+1)}
+        catch{button.textContent='Select the text above to copy it manually'}
+      };
+    }
+    add('h5','Owner review');
+    for(const todo of draft.open)add('p',todo);
+    add('p','Document additional questions and the evidence reviewed. Copying a statement does not clear an outstanding item.');
+    output.append(box);
+  }
+
   function appendSavedIntakeAnswers(output,intake){
     if(!intake)return;
     if(intake.source==='UNAVAILABLE'){
@@ -2374,6 +2458,7 @@ function downloadSelectedJson(){const lead=selectedLead(); if(!lead){toast('Sele
     if(!view.manifest&&!view.intake)return;
     appendIntakeSummary(output,view.summary);
     appendSavedIntakeAnswers(output,view.intake);
+    appendOwnerInterviewDraft(output,view,active);
     if(Array.isArray(view.documents)&&view.documents.length){
       const documents=document.createElement('details'),title=document.createElement('summary'),list=document.createElement('ul');
       title.textContent='Documents for this return';
@@ -2427,7 +2512,7 @@ function downloadSelectedJson(){const lead=selectedLead(); if(!lead){toast('Sele
         const response=(await fb.functions.httpsCallable('getAgentFilingIntakeWorkspace')({leadId,returnId,taxYear,includeEntryManifest:true})).data||{};
         const manifest=response.entryManifest,scope=manifest?.scope||(response.ownerIntakeAnswers?response:null);
         if(scope?.leadId!==leadId||scope.returnId!==returnId||scope.taxYear!==taxYear)throw new Error('The Entry Manifest does not match the selected return.');
-        if(isCurrent(request,key,leadId,uid))view={key,busy:false,message:'Case '+leadId+' · Tax year '+taxYear,manifest,summary:response.intakeSummary,intake:response.ownerIntakeAnswers,documents:response.documents};
+        if(isCurrent(request,key,leadId,uid))view={key,busy:false,message:'Case '+leadId+' · Tax year '+taxYear,manifest,uid,flags:response.interview?.flags,summary:response.intakeSummary,intake:response.ownerIntakeAnswers,documents:response.documents};
       }
       catch(error){if(isCurrent(request,key,leadId,uid))view={key,busy:false,message:String(error?.message||'Could not load the Entry Manifest.')};}
       finally{refresh();}
