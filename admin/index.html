@@ -18,6 +18,28 @@
   .pct-master-admin-home{margin:26px 0}.pct-master-admin-shell{padding:clamp(22px,4vw,42px);border:1px solid rgba(201,164,92,.42);border-radius:28px;background:linear-gradient(135deg,#17110c 0%,#2e2117 54%,#6d4e1d 170%);box-shadow:0 30px 70px -42px rgba(22,17,12,.88);color:#fff}.pct-master-admin-kicker{margin:0 0 10px;color:var(--gold-soft);font-size:11px;font-weight:900;letter-spacing:.18em;text-transform:uppercase}.pct-master-admin-heading{display:flex;align-items:end;justify-content:space-between;gap:24px;margin-bottom:28px}.pct-master-admin-heading h2{max-width:600px;color:#fff;font-size:clamp(34px,5vw,56px)}.pct-master-admin-heading p{max-width:470px;margin:0;color:#eadfc9;font-size:16px}.pct-master-admin-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}.pct-master-admin-card{appearance:none;width:100%;min-height:150px;display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;gap:18px;padding:20px;border:1px solid rgba(255,255,255,.17);border-radius:18px;background:rgba(255,253,249,.97);color:var(--ink);box-shadow:0 15px 30px -25px rgba(0,0,0,.8);font:inherit;text-align:left;text-decoration:none;cursor:pointer;transition:transform .18s ease,border-color .18s ease,box-shadow .18s ease}.pct-master-admin-card:hover,.pct-master-admin-card:focus-visible{transform:translateY(-3px);border-color:var(--gold);box-shadow:0 20px 38px -24px rgba(0,0,0,.78);outline:none}.pct-master-admin-card:focus-visible{box-shadow:0 0 0 4px rgba(230,205,151,.5),0 20px 38px -24px rgba(0,0,0,.78)}.pct-master-admin-icon{display:grid;place-items:center;width:42px;height:42px;border-radius:14px;background:var(--cream);font-size:23px}.pct-master-admin-card strong{display:block;font-family:var(--display);font-size:20px;line-height:1.1;color:var(--black)}.pct-master-admin-card small{display:block;margin-top:5px;color:var(--muted);font-size:13px;font-weight:700}.pct-master-admin-arrow{align-self:flex-end;color:var(--gold-deep);font-size:19px;font-weight:900}.pct-master-admin-card.accent{background:linear-gradient(160deg,#fff8e8,#f6e3bb)}.pct-master-admin-card.dark{background:linear-gradient(155deg,#33251a,#17110c);border-color:rgba(230,205,151,.38);color:#fff}.pct-master-admin-card.dark strong{color:#fff}.pct-master-admin-card.dark small{color:#eadfc9}.pct-master-admin-card.dark .pct-master-admin-icon{background:rgba(230,205,151,.15)}@media(max-width:940px){.pct-master-admin-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.pct-master-admin-heading{align-items:flex-start;flex-direction:column}}@media(max-width:580px){.pct-master-admin-shell{padding:20px 16px;border-radius:20px}.pct-master-admin-grid{grid-template-columns:1fr}.pct-master-admin-card{min-height:126px}.pct-master-admin-heading{margin-bottom:20px}}
 </style>
 <script src="/assets/pct-private-document-upload.js"></script>
+<style>
+#tiffanySmsInbox{margin:14px 0 20px;padding:14px 18px;background:#fff;color:#173f37;border:1px solid #bbd1c8;border-radius:14px;text-align:left;font-size:15px;overflow-wrap:anywhere}
+#tiffanySmsInbox summary{cursor:pointer;font-weight:800;font-size:17px}
+#tiffanySmsInbox .smsControls{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin:14px 0 4px}
+#tiffanySmsInbox #tiffanySmsBadge:not(:empty){background:#174f43;color:white;border-radius:12px;padding:3px 9px;font-size:13px;margin-left:4px}
+#tiffanySmsInbox button{display:block;cursor:pointer;border-radius:10px;padding:10px 12px;line-height:1.4;text-align:left;font:inherit;font-weight:650;white-space:pre-line;background:#eff6f2;border:1px solid #afccbf;color:#124235;max-width:100%;min-height:42px}
+#tiffanySmsInbox button[aria-pressed=true]{background:#164c40;color:white}
+#tiffanySmsInbox button:disabled{opacity:.55}
+#tiffanySmsInbox .smsView{display:grid;grid-template-columns:minmax(180px,1fr) minmax(0,2fr);gap:14px}
+#tiffanySmsList button{width:100%;margin-bottom:7px}
+#tiffanySmsResult article{border-left:3px solid #bc903e;padding:10px 14px;background:#fcfaf3;border-radius:6px;margin:12px 0}
+#tiffanySmsInbox p{margin:6px 0 10px;line-height:1.45;color:inherit}
+#tiffanySmsInbox small{display:block;font-size:13px;line-height:1.4}
+#tiffanySmsInbox a{color:#075949;text-decoration:underline}
+#tiffanySmsInbox input[type=checkbox]{width:auto;min-height:0;margin:0 6px 0 0;display:inline}
+#tiffanySmsInbox input[type=text]{width:100%;max-width:420px;display:block;margin:4px 0 10px;border:1px solid #9eb6ac;border-radius:8px;padding:8px;color:#173f37;background:white}
+#tiffanySmsInbox label{font:inherit;color:inherit;display:block}
+#tiffanySmsInbox details{margin:14px 0 6px}
+#tiffanySmsInbox details summary{font-size:15px}
+#tiffanySmsInbox form{padding:10px 0}
+@media(max-width:720px){#tiffanySmsInbox .smsView{grid-template-columns:minmax(0,1fr)}#tiffanySmsInbox{padding:12px}}
+</style>
 </head>
 <body>
 <div class="topbar">
@@ -58,6 +80,19 @@
         <h2 id="pctMasterAdminHomeTitle">PCT Master Admin</h2>
         <p>Manage your contractors, returns, payments, training, and launch operations from one place.</p>
       </div>
+      <details id="tiffanySmsInbox" ontoggle="if(this.open)loadTiffanySmsInbox()">
+        <summary>Tiffany SMS Inbox <span id="tiffanySmsBadge"></span></summary>
+        <div class="smsControls">
+          <button type="button" onclick="loadTiffanySmsInbox()">Refresh inbox</button>
+          <label><input type="checkbox" id="tiffanySmsArchived" onchange="loadTiffanySmsInbox()"> Show dismissed</label>
+          <span>Outbound SMS is off</span>
+        </div>
+        <p id="tiffanySmsNotice" role="status"></p>
+        <div class="smsView">
+          <div id="tiffanySmsList" aria-label="Conversations"></div>
+          <div id="tiffanySmsResult" aria-live="polite"></div>
+        </div>
+      </details>
       <div class="pct-master-admin-grid">
         <a class="pct-master-admin-card" href="/contractors"><span class="pct-master-admin-icon">👥</span><span><strong>Contractors</strong><small>Manage Agents</small></span><span class="pct-master-admin-arrow">↗</span></a>
         <a class="pct-master-admin-card" href="/contractors"><span class="pct-master-admin-icon">🪪</span><span><strong>PTIN Review</strong><small>Verify PTINs</small></span><span class="pct-master-admin-arrow">↗</span></a>
@@ -75,12 +110,6 @@
         <a class="pct-master-admin-card dark" href="/launch-readiness"><span class="pct-master-admin-icon">✅</span><span><strong>Launch Ready</strong><small>System Readiness</small></span><span class="pct-master-admin-arrow">↗</span></a>
         <a class="pct-master-admin-card dark" href="/status-audit"><span class="pct-master-admin-icon">🔎</span><span><strong>Status Audit</strong><small>Return Status Oversight</small></span><span class="pct-master-admin-arrow">↗</span></a>
       </div>
-      <details id="tiffanySmsInbox" style="margin-top:18px;padding:16px 20px;border:1px solid #c8d5d0;border-radius:14px;background:white;color:#153b34" ontoggle="if(this.open)loadTiffanySmsInbox()">
-        <summary style="font-weight:800;cursor:pointer">Tiffany SMS Inbox</summary>
-        <p>One approved test only. Outbound SMS is off.</p>
-        <div id="tiffanySmsResult" aria-live="polite"></div>
-        <button type="button" class="btn btn-ghost" style="margin-top:12px;color:#153b34;border:1px solid #9eb6ac" onclick="loadTiffanySmsInbox()">Refresh inbox</button>
-      </details>
     </div>
   </section>
 
@@ -315,6 +344,7 @@ async function handleAuthState(user){
     await loadLeads();
     if(authStateVersion!==fb.authStateVersion||!fb.isMasterAdmin)return;
     window.pctShowMasterAdminHome?.();
+    void loadTiffanySmsInbox();
   }catch(_){
     if(authStateVersion!==fb.authStateVersion)return;
     fb.isMasterAdmin=false;
@@ -491,39 +521,103 @@ async function saveReviewPacket(){const lead=selectedLead(),r=currentCompletedRe
 function reviewPacketIdentityHtml(r){const i=r?.reviewPacket?.identity||{};return '<div class="securebox"><h4>IDENTITY, ADDRESS & PRIOR RETURN CHECK</h4><p class="small">Record verification status and only minimum identifying references. Do not place full SSNs or full ID numbers in this packet.</p><div class="field-grid"><label>Taxpayer ID status<select id="packetTaxIdStatus"><option value="verified" '+(i.taxIdStatus==='verified'?'selected':'')+'>Verified</option><option value="needs_review" '+(i.taxIdStatus==='needs_review'?'selected':'')+'>Needs review</option><option value="not_available" '+(i.taxIdStatus==='not_available'?'selected':'')+'>No SSN / ITIN available</option></select></label><label>ID / DL status<select id="packetIdStatus"><option value="verified" '+(i.idStatus==='verified'?'selected':'')+'>Verified</option><option value="needs_review" '+(i.idStatus==='needs_review'?'selected':'')+'>Needs review</option><option value="not_provided" '+(i.idStatus==='not_provided'?'selected':'')+'>Not provided</option></select></label><label>Taxpayer ID last 4<input id="packetTaxIdLast4" maxlength="4" value="'+escapeHtml(i.taxIdLast4||'')+'"></label><label>ID / DL last 4<input id="packetIdLast4" maxlength="4" value="'+escapeHtml(i.idLast4||'')+'"></label><label>Current address<select id="packetAddressStatus"><option value="verified" '+(i.addressStatus==='verified'?'selected':'')+'>Verified</option><option value="needs_review" '+(i.addressStatus==='needs_review'?'selected':'')+'>Needs review</option><option value="not_provided" '+(i.addressStatus==='not_provided'?'selected':'')+'>Not provided</option></select></label><label>Prior returns<select id="packetPriorReturnsStatus"><option value="reviewed" '+(i.priorReturnsStatus==='reviewed'?'selected':'')+'>Reviewed / on file</option><option value="needs_review" '+(i.priorReturnsStatus==='needs_review'?'selected':'')+'>Needs review</option><option value="not_applicable" '+(i.priorReturnsStatus==='not_applicable'?'selected':'')+'>Not applicable</option></select></label></div><label>Identity / address notes<textarea id="packetIdentityNotes" rows="3">'+escapeHtml(i.notes||'')+'</textarea></label><button class="btn btn-soft" onclick="saveReviewPacketIdentity()">SAVE IDENTITY CHECK</button></div>'}
 async function saveReviewPacketIdentity(){const lead=selectedLead(),r=currentCompletedReturn;if(!lead||!r||!fb.db)return;const identity={taxIdStatus:$('packetTaxIdStatus').value,taxIdLast4:String($('packetTaxIdLast4').value||'').replace(/\D/g,'').slice(-4),idStatus:$('packetIdStatus').value,idLast4:String($('packetIdLast4').value||'').replace(/\D/g,'').slice(-4),addressStatus:$('packetAddressStatus').value,priorReturnsStatus:$('packetPriorReturnsStatus').value,notes:$('packetIdentityNotes').value.trim()};const packet={...(r.reviewPacket||{}),identity};await fb.db.collection(PCT_DASHBOARD_CONFIG.collectionName).doc(lead.id).collection('completedReturns').doc(r.id).set({reviewPacket:packet,auditHistory:firebase.firestore.FieldValue.arrayUnion({event:'Identity and prior return check updated',at:new Date().toISOString(),actorUserId:fb.user?.uid||'',returnVersion:r.returnVersion})},{merge:true});r.reviewPacket=packet;renderCompletedReturnWorkspace(lead);toast('Identity check saved')}
 function renderEmailAutomationCenter(){const host=$('detailView');if(!host||$('emailAutomationCenter'))return;const box=document.createElement('div');box.id='emailAutomationCenter';box.className='securebox';box.innerHTML='<div class="section-title"><h3>EMAIL AUTOMATION CENTER</h3><span class="tag blue">SERVER-SIDE</span></div><p class="small">Email jobs run in Firebase after the dashboard closes. Templates, triggers, branding, reminders, and delivery state are stored centrally.</p><div class="field-grid"><label>Template key<input id="emailTemplateKey" value="return_review_ready"></label><label>From / brand<input id="emailTemplateFrom" placeholder="PCT Pro Services &lt;support@pctproservices.com&gt;"></label></div><label>Subject<input id="emailTemplateSubject" value="Your PCT Pro Services return review is ready"></label><label>Text template<textarea id="emailTemplateText" rows="4">Your completed return is ready for review.\n\nOpen: {{reviewUrl}}\nCase ID: {{leadId}}\nAccess code: {{accessCode}}</textarea></label><div class="actions"><button class="btn btn-soft" onclick="saveTaxEmailTemplate()">SAVE TEMPLATE</button><button class="btn btn-ghost" onclick="previewTaxEmailTemplate()">PREVIEW</button><button class="btn btn-gold" onclick="sendTaxEmailTest()">SEND TEST EMAIL</button></div><div class="field-grid"><label>Job ID for resend/pause<input id="emailJobId"></label><label>Action<select id="emailJobAction"><option value="resend_job">Manual resend</option><option value="pause_job">Pause</option><option value="resume_job">Resume</option></select></label></div><button class="btn btn-soft" onclick="runTaxEmailJobAction()">APPLY JOB ACTION</button><div id="emailAutomationResult" class="small" style="margin-top:10px"></div></div>';host.appendChild(box)}
-let tiffanySmsRequest=0;
+let tiffanySmsRequest=0,tiffanySmsSelected='',tiffanySmsPage=[],tiffanyNext=null;
 function clearTiffanySmsInbox(){
   tiffanySmsRequest++;
+  tiffanySmsSelected='';tiffanySmsPage=[];tiffanyNext=null;
   document.getElementById('tiffanySmsInbox').open=false;
-  document.getElementById('tiffanySmsResult').replaceChildren();
+  document.getElementById('tiffanySmsArchived').checked=false;
+  for(const part of ['List','Result','Notice','Badge'])document.getElementById('tiffanySms'+part).replaceChildren();
 }
-async function loadTiffanySmsInbox(){
-  const box=document.getElementById('tiffanySmsResult'),user=fb.auth?.currentUser;
-  const version=fb.authStateVersion,request=++tiffanySmsRequest;
+async function loadTiffanySmsInbox(action='list',row=null,info={}){
+  const by=s=>document.getElementById('tiffanySms'+s),notice=by('Notice'),list=by('List'),detail=by('Result');
+  const request=++tiffanySmsRequest,user=fb.auth?.currentUser,version=fb.authStateVersion;
   const active=()=>request===tiffanySmsRequest&&version===fb.authStateVersion&&fb.isMasterAdmin&&user&&user===fb.auth?.currentUser;
-  box.replaceChildren();
   if(!active())return;
-  box.textContent='Checking for the approved test…';
-  try{
+  const url='https://us-central1-pct-tax-return-review.cloudfunctions.net/telnyxSmsWebhook';
+  const add=(root,tag,text,cls)=>{const n=document.createElement(tag);if(text)n.textContent=text;if(cls)n.className=cls;root.append(n);return n};
+  const button=(root,label,handler)=>{const n=add(root,'button',label);n.type='button';n.onclick=handler;return n};
+  const time=s=>new Date(s).toLocaleString('en-US',{timeZone:'America/New_York',month:'short',day:'numeric',year:'numeric',hour:'numeric',minute:'2-digit',second:'2-digit',timeZoneName:'short'});
+  const state=r=>r.dismissed?'Dismissed':r.assigned?'Associated':'Unassigned';
+  const sender=r=>'Phone ending in '+r.suffix;
+  const read=async(body=null,cursor='')=>{
     const token=await user.getIdToken();
+    if(!active())throw Error();
+    const options={headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'};
+    if(body){options.method='PATCH';options.headers['Content-Type']='application/json';options.body=JSON.stringify(body)}
+    const res=await fetch(url+(cursor?'?after='+encodeURIComponent(cursor):''),options);
+    if(!res.ok)throw Object.assign(Error(),{status:res.status});
+    const data=await res.json();if(!active()||!data.ok)throw Error();
+    return data;
+  };
+  const renderList=()=>{
+    list.replaceChildren();
+    const visible=tiffanySmsPage.filter(r=>!!r.dismissed===by('Archived').checked);
+    const unread=tiffanySmsPage.reduce((n,r)=>n+(r.dismissed?0:r.unread),0);
+    by('Badge').textContent=unread?unread+' unread'+(tiffanyNext?' on this page':''):'';
+    for(const item of visible){
+      const label=(item.unread?'● '+item.unread+' unread · ':'')+state(item)+'\n'+sender(item)+'\n'+time(item.lastAt);
+      const n=button(list,label,()=>loadTiffanySmsInbox('read',item));n.setAttribute('aria-pressed',String(tiffanySmsSelected===item.threadId));
+    }
+    if(!visible.length)add(list,'p',by('Archived').checked?'No dismissed conversations on this page.':'No active conversations on this page.');
+    if(tiffanyNext)button(list,'Load more conversations',()=>loadTiffanySmsInbox('more'));
+  };
+  function display(item,messages){
+    detail.replaceChildren();
+    add(detail,'strong',state(item)+' · '+sender(item));
+    if(item.assigned)add(detail,'p','Case '+item.caseId+' · Return '+item.returnId+' · '+item.year);
+    if(item.suppressed)add(detail,'p','Opted out. SMS is blocked.');
+    if(item.count>messages.length)add(detail,'small','Showing the latest '+messages.length+' deliveries.');
+    for(const m of messages){
+      const article=add(detail,'article');
+      add(article,'small',time(m.received)+' · '+String(m.category||'Owner review').replaceAll('_',' ').toLowerCase()+(m.recovered?' · Recovered from Telnyx':''));
+      add(article,'p',m.display);
+      if(m.display.includes('Review in Telnyx')){
+        const a=add(article,'a','Open signed-in Telnyx deliveries');a.href='https://portal.telnyx.com/#/debugging/webhook';a.target='_blank';a.rel='noopener noreferrer';
+      }
+      if(m.suggestion){add(article,'strong','Suggested reply · unsent');add(article,'p',m.suggestion)}
+    }
+    const tools=add(detail,'div','','smsControls'),act=(k,data)=>loadTiffanySmsInbox(k,item,data);
+    if(item.dismissed){button(tools,'Restore conversation',()=>act('restore'));return}
+    button(tools,'Mark unread',()=>act('unread'));
+    button(tools,'Dismiss conversation',()=>act('dismiss'));
+    if(item.assigned){button(tools,'Remove association',()=>act('unlink'));return}
+    const panel=add(detail,'details');add(panel,'summary','Associate with a verified return');
+    const form=add(panel,'form');form.autocomplete='off';
+    add(form,'p','Confirm the sender independently. Matching a phone number alone does not establish identity. A new inbound text requires a fresh review.');
+    const fields={};
+    for(const [k,label] of [['leadId','Case ID'],['returnId','Return ID'],['taxYear','Tax year']]){
+      const l=add(form,'label',label),n=add(l,'input');n.type='text';n.required=true;n.maxLength=k==='taxYear'?4:160;n.spellcheck=false;fields[k]=n;
+    }
+    const l=add(form,'label'),verified=add(l,'input');verified.type='checkbox';verified.required=true;l.append('I verified the sender and this exact return.');
+    add(form,'button','Confirm association').type='submit';
+    form.onsubmit=e=>{e.preventDefault();if(verified.checked)act('associate',{leadId:fields.leadId.value.trim(),returnId:fields.returnId.value.trim(),taxYear:fields.taxYear.value.trim(),verified:true})};
+  }
+  try{
+    notice.textContent='Checking inbox…';
+    const more=action==='more';
+    if(action==='list'||more){
+      const data=await read(null,more?tiffanyNext:'');
+      if(!active())return;
+      tiffanySmsPage=more?Array.from(new Map([...tiffanySmsPage,...data.items].map(r=>[r.threadId,r])).values()):data.items;
+      tiffanyNext=data.next;
+      if(!more){detail.replaceChildren();tiffanySmsSelected=''}
+      renderList();notice.textContent='Updated '+time(new Date());return;
+    }
+    const data=await read({action,threadId:row.threadId,revision:row.revision,...info});
     if(!active())return;
-    const response=await fetch('https://us-central1-pct-tax-return-review.cloudfunctions.net/telnyxSmsWebhook',{
-      headers:{Authorization:'Bearer '+token},cache:'no-store',credentials:'omit',redirect:'error',referrerPolicy:'no-referrer'
-    });
-    if(!response.ok)throw Error();
-    const data=await response.json();
+    if(action==='read'){
+      row.unread=0;row.revision=data.revision;tiffanySmsSelected=row.threadId;
+      renderList();display(row,data.messages);notice.textContent='Conversation selected';
+    }else{
+      await loadTiffanySmsInbox();
+    }
+  }catch(error){
     if(!active())return;
-    if(data?.ok!==true||!Array.isArray(data.items)||data.items.length>1)throw Error();
-    if(!data.items.length){box.textContent='No verified test message yet.';return;}
-    const item=data.items[0],when=new Date(item.received);
-    if(!item.controlled||item.status!=='OPEN'||item.category!=='OWNER_REVIEW'||item.channel!=='SUPPORT_SMS'||!Number.isFinite(when.getTime()))throw Error();
-    const title=document.createElement('strong'),message=document.createElement('p'),draft=document.createElement('p');
-    title.textContent='Owner review requested · '+when.toLocaleString();
-    message.textContent='Verified test match · PCT fictional test only: Is a home-office expense deductible?';
-    draft.textContent='Unsent draft · '+item.suggestion;
-    box.replaceChildren(title,message,draft);
-  }catch{
-    if(active())box.textContent='The owner inbox is unavailable. Check your sign-in and try again.';
+    if(error.status===422){notice.textContent='Could not verify the case, return, year and sender. No association was made.';return}
+    if(error.status===409){notice.textContent='This conversation changed. Refresh the inbox before continuing.';return}
+    if(error.status===401||error.status===403)clearTiffanySmsInbox();
+    notice.textContent='Unable to update the owner inbox. Check your sign-in and refresh.';
   }
 }
 async function loadTiffanyDailyBriefing(){
