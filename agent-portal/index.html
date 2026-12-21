@@ -248,7 +248,7 @@ function initFirebase(){
     $('loginError').textContent='Agent sign-in is temporarily unavailable. Please try again or contact PCT Agent Support.'; $('loginError').classList.remove('hidden');
   }
 }
-async function handleAuthState(user){
+async function handleAuthState(user){if(user){let proof=null;try{proof=(await user.getIdTokenResult()).claims}catch{}if(!proof?.email_verified||proof.firebase?.sign_in_second_factor!=='totp'){location.replace('/staff-security/?next=agent');return}}else{location.replace('/staff-security/?next=agent');return}
   fb.user=user;
   if(!user){
     fb.claims={}; fb.portalAccessMode=''; $('userStatus').textContent='Not signed in'; document.querySelectorAll('[data-agent-menu]').forEach(el=>el.classList.add('hidden')); $('signOutBtn').classList.add('hidden'); $('refreshBtn').classList.add('hidden'); $('contractorManagerBtn').classList.add('hidden'); $('launchReadinessBtn').classList.add('hidden'); $('statusAuditBtn').classList.add('hidden');

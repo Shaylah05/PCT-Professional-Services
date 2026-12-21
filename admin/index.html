@@ -315,7 +315,7 @@ function resetMasterAdminView(){
   document.getElementById('pctAdminWorkspaceHero')?.classList.remove('hidden');
   document.getElementById('pctAdminOverviewBtn')?.classList.add('hidden');
 }
-async function handleAuthState(user){
+async function handleAuthState(user){if(user){let proof=null;try{proof=(await user.getIdTokenResult()).claims}catch{}if(!proof?.email_verified||proof.firebase?.sign_in_second_factor!=='totp'){location.replace('/staff-security/?next=admin');return}}else{location.replace('/staff-security/?next=admin');return}
   const priorUser=fb.user;
   if(!user&&fb.auth?.currentUser?.uid&&fb.isMasterAdmin&&fb.auth.currentUser.uid===priorUser?.uid)return;
   const authStateVersion=++fb.authStateVersion;

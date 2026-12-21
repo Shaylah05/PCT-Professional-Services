@@ -674,7 +674,7 @@
         firebase.initializeApp(config);
         auth = firebase.auth();
         fx = firebase.functions();
-        auth.onAuthStateChanged(async (user) => {
+        auth.onAuthStateChanged(async (user) => {if(user){let proof=null;try{proof=(await user.getIdTokenResult()).claims}catch{}if(!proof?.email_verified||proof.firebase?.sign_in_second_factor!=='totp'){location.replace('/staff-security/?next=contractors');return}}else{location.replace('/staff-security/?next=contractors');return}
           if (!user) {
             $("login").classList.remove("hidden");
             $("app").classList.add("hidden");
