@@ -40,6 +40,7 @@
 #tiffanySmsInbox form{padding:10px 0}
 @media(max-width:720px){#tiffanySmsInbox .smsView{grid-template-columns:minmax(0,1fr)}#tiffanySmsInbox{padding:12px}}
 </style>
+<link rel="stylesheet" href="/admin/compliance.css?v=1">
 </head>
 <body>
 <div class="topbar">
@@ -101,6 +102,7 @@
         <a class="pct-master-admin-card" href="/contractors"><span class="pct-master-admin-icon">🎓</span><span><strong>Training</strong><small>Codes / Progress</small></span><span class="pct-master-admin-arrow">↗</span></a>
         <button type="button" class="pct-master-admin-card dark" data-pct-admin-workspace="returns"><span class="pct-master-admin-icon">📂</span><span><strong>All Returns</strong><small>Return Oversight</small></span><span class="pct-master-admin-arrow">→</span></button>
         <button type="button" class="pct-master-admin-card accent" data-pct-admin-workspace="owner-returns"><span class="pct-master-admin-icon">👩🏽‍💼</span><span><strong>Owner Tax Returns</strong><small>Direct PCT Clients</small></span><span class="pct-master-admin-arrow">→</span></button>
+        <button type="button" class="pct-master-admin-card dark" id="pctComplianceOpen"><span class="pct-master-admin-icon" aria-hidden="true">🛡️</span><span><strong>Compliance &amp; Security</strong><small id="pctComplianceDue">Compliance Center · Policies, audits &amp; records</small></span><span class="pct-master-admin-arrow">→</span></button>
         <button type="button" class="pct-master-admin-card accent" data-pct-admin-workspace="payments"><span class="pct-master-admin-icon">💰</span><span><strong>Payments</strong><small>Funding / Ledger</small></span><span class="pct-master-admin-arrow">→</span></button>
         <button type="button" class="pct-master-admin-card" data-pct-admin-workspace="earnings"><span class="pct-master-admin-icon">💵</span><span><strong>Earnings</strong><small>Company Financial Health</small></span><span class="pct-master-admin-arrow">→</span></button>
         <button type="button" class="pct-master-admin-card" data-pct-admin-workspace="reports"><span class="pct-master-admin-icon">📊</span><span><strong>Reports</strong><small>Search / Export</small></span><span class="pct-master-admin-arrow">→</span></button>
@@ -2540,5 +2542,6 @@ function downloadSelectedJson(){const lead=selectedLead(); if(!lead){toast('Sele
   window.addEventListener('pagehide', clear);
 })();
 </script>
+<script defer src="/admin/compliance.js?v=1"></script>
 </body>
 </html>
