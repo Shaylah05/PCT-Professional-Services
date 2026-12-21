@@ -22,7 +22,7 @@ async function allowed(u,claims){
  if(!u.emailVerified||!u.email||!claims.email_verified)return false;
  const h=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(u.email.trim().toLowerCase()));
  const mail=[...new Uint8Array(h)].map(n=>n.toString(16).padStart(2,'0')).join('');
- return ["cc4ddd8139b449ac7c85e2f40dbd43aec4e5dedd6ddeb9800f433f8db2e56630","eed7f99305a763f4dc687b57902f9df3e26c70ffd05f8326b39e6d869f5fed1e"].includes(mail)||claims.admin===true||claims.staff===true||['master_admin','preparer_agent'].includes(claims.role)
+ return ["cc4ddd8139b449ac7c85e2f40dbd43aec4e5dedd6ddeb9800f433f8db2e56630","eed7f99305a763f4dc687b57902f9df3e26c70ffd05f8326b39e6d869f5fed1e"].includes(mail)||claims.admin===true||claims.staff===true||claims.pctMfaEnrollmentOnly===true||['master_admin','preparer_agent'].includes(claims.role)
 }
 function qr(value){
  const q=window.qrcode(0,'M');q.addData(value);q.make();

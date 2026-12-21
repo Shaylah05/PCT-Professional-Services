@@ -178,13 +178,9 @@
         </div>
         <div class="card" style="margin:20px 0 0;background:#fffaf0">
           <h2 style="font-size:16px">DON'T HAVE YOUR RETURN ID OR ACCESS CODE?</h2>
-          <button id="showRecovery" class="plain" type="button">SEND MY PORTAL ACCESS</button>
-          <div id="recoveryForm" class="hidden" style="margin-top:14px">
-            <label>Email<input id="recoveryEmail" type="email" autocomplete="email" /></label>
-            <label>Tax year<select id="recoveryYear"><option value="2026">2026</option><option value="2025">2025</option><option value="2024">2024</option></select></label>
-            <button id="sendRecovery" type="button">SEND ACCESS EMAIL</button>
-            <div id="recoverymsg" class="msg" aria-live="polite"></div>
-          </div>
+          <p>Ask PCT to verify your identity privately and restore access to the correct return. You do not need a new intake.</p>
+          <p><a class="plain" href="/support/">Get help with secure access</a></p>
+          <p class="small">Never send your access code, Social Security number or documents by email or text.</p>
         </div>
       </section>
       <section id="home" class="hidden">
@@ -331,7 +327,6 @@
       messages: httpsCallable(f, "getClientPortalMessages"),
       sendMessage: httpsCallable(f, "sendClientPortalMessage"),
       messageAttachmentUrl: httpsCallable(f, "getClientMessageAttachmentUrl"),
-          recover: httpsCallable(f, "sendClientPortalAccess"),
           resumeWorkspace: httpsCallable(f, "loadPublicTaxIntakeWorkspace"),
         },
         s = {
@@ -1083,14 +1078,6 @@
           accessCode: $("code").value.trim(),
         };
         await load();
-      });
-      $("showRecovery").onclick = () => $("recoveryForm").classList.toggle("hidden");
-      $("sendRecovery").onclick = () => once("send-portal-access",$("sendRecovery"),async()=>{
-        const message="If we found a matching return, we've sent your secure portal access to the email on file.";
-        $("recoverymsg").textContent="";
-        try { await c.recover({email:$("recoveryEmail").value.trim(),taxYear:$("recoveryYear").value}); }
-        catch (_) { /* The response must remain generic. */ }
-        $("recoverymsg").textContent=message;
       });
       $("clear").onclick = () => {
         s.q = null;
