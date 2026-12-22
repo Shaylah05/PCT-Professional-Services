@@ -1,9 +1,36 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; form-action 'none'; base-uri 'none'">
-<title>PCT service SMS opt-in preview</title><link rel="stylesheet" href="/legal/legal.css"></head>
-<body><main class="pct-legal-shell"><div class="pct-legal-brand">PCT Professional Services LLC</div><article class="pct-legal-card"><h1>SMS opt-in preview</h1>
-<p class="pct-legal-meta">This page shows the intake consent wording for review. The example does not collect information, enroll anyone, or send a message.</p>
-<h2>Service contact permission</h2><p><label><input type="checkbox" disabled> I give PCT Pro Services permission to contact me by <strong>email or phone call</strong> to prepare, ask questions about, and follow up on my tax return.</label></p>
-<h2>Optional service text messages</h2><p><label class="consent-row pct-sms-consent"><input type="checkbox" data-consent="sms" autocomplete="off" disabled> <span>I agree to receive service-related text messages from PCT Professional Services LLC at the mobile number I provide. These texts may include reminders, notifications, and customer support. Enrollment is optional and is not a condition of service. Message frequency varies. Message and data rates may apply. Reply STOP to unsubscribe or HELP for assistance. PCT does not sell or share mobile information for promotional or marketing purposes.</span></label></p><p><span class="pct-sms-links"><a href="/privacy/#sms">Privacy Policy</a> · <a href="/terms/#sms">SMS Terms of Use</a></span></p>
-<p>Clients may leave the SMS box unchecked and submit their intake when it is open. Email remains available.</p></article></main></body></html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; connect-src https://us-central1-pct-tax-return-review.cloudfunctions.net/recordServiceSmsConsent; form-action 'none'; base-uri 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Service contact preferences | PCT Professional Services LLC</title>
+  <link rel="stylesheet" href="/legal/legal.css">
+  <link rel="stylesheet" href="./consent.css">
+  <script defer src="/assets/pct-service-sms.js"></script>
+  <script defer src="./consent.js"></script>
+</head>
+<body><main class="pct-legal-shell">
+  <div class="pct-legal-brand">PCT Professional Services LLC</div>
+  <article class="pct-legal-card">
+    <h1>Service contact preferences</h1>
+    <p class="pct-legal-meta">Choose how PCT may contact you. You can submit without agreeing to texts. This form does not start a tax return.</p>
+    <form id="permissions" method="post" autocomplete="off">
+      <fieldset disabled>
+        <legend>Contact permissions</legend>
+        <label for="mobile">Mobile number <small>(required)</small></label>
+        <input id="mobile" name="mobile" data-bind="phone" type="tel" inputmode="tel" maxlength="24" autocomplete="off" aria-describedby="phone-help" required>
+        <small id="phone-help">Enter a 10-digit U.S. mobile number.</small>
+        <h2>Contact and optional service texts</h2>
+        <div data-pct-permissions="standalone"></div>
+        <p>Text delivery is currently paused. No confirmation text will be sent.</p>
+        <button type="submit">Save my choices</button>
+      </fieldset>
+    </form>
+    <p id="result" role="status" aria-live="polite" aria-atomic="true"></p>
+    <noscript>Enable JavaScript to save your choices.</noscript>
+    <a href="/support/">Contact PCT support</a>
+  </article>
+</main></body>
+</html>
