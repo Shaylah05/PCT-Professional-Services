@@ -803,7 +803,7 @@
         }
         if (payment.method === "PAY_INVOICE" && payment.invoice) {
           const total = document.createElement("p");
-          total.textContent = "FINAL TAX PREPARATION FEE " + money(payment.invoice.grossAmountCents) + (payment.invoice.priorPaymentCreditCents ? " · EXTENSION FEE ALREADY PAID −" + money(payment.invoice.priorPaymentCreditCents) : "") + (payment.invoice.discountAmountCents ? " · PAY NOW DISCOUNT −" + money(payment.invoice.discountAmountCents) : "") + " · REMAINING PREPARATION BALANCE " + money(payment.invoice.amountCents);
+          total.textContent = "PREPARATION FEE BEFORE DISCOUNTS " + money(payment.invoice.grossAmountCents) + (payment.invoice.priorPaymentCreditCents ? " · EXTENSION FEE ALREADY PAID −" + money(payment.invoice.priorPaymentCreditCents) : "") + (payment.invoice.discountAmountCents ? " · PAY NOW DISCOUNT −" + money(payment.invoice.discountAmountCents) : "") + " · REMAINING PREPARATION BALANCE " + money(payment.invoice.amountCents);
           host.append(total);
           if (payment.canPay===true && typeof payment.paymentLink==="string" && /^https:\/\/www\.pctquickfile\.com\/pay\?p=[A-Za-z0-9_-]{32,128}$/.test(payment.paymentLink)) {
             const link = document.createElement("a");
@@ -1043,7 +1043,15 @@
       }
       async function encodeDocumentFiles(input){const files=[...(input?.files||[])].slice(0,3),out=[];for(const file of files){if(!["application/pdf","image/png","image/jpeg","image/webp"].includes(file.type)||file.size>3*1024*1024)throw new Error("Use a PDF, JPG, PNG, or WEBP file no larger than 3 MB.");const data=await new Promise((resolve,reject)=>{const r=new FileReader();r.onload=()=>resolve(String(r.result||"").split(",").pop());r.onerror=()=>reject(new Error("That file could not be read."));r.readAsDataURL(file)});out.push({name:file.name,contentType:file.type,dataBase64:data});}return out;}
       async function submitDocumentRequest(request,info,files,button){return once("document-request:"+request.requestId,button,async()=>{const message=$("documentRequestMsg");message.textContent="Submitting securely…";try{const attachments=await encodeDocumentFiles(files);await c.submitDocumentRequest({...args(),requestId:request.requestId,enteredInformation:info?.value||"",attachments});message.textContent="Submitted ✓ Your tax professional has been notified.";s.documentRequests=(await c.documentRequests(args())).data;renderDocumentRequests();renderClientNextAction();}catch(e){message.textContent=err(e,"We couldn’t submit that item. Your information is still here; check it and try again.");}})}
+      function ptfPendingStep(){
+        const w=s.ptfWorkflow,p=s.packet;
+        if(!w||!p||w.leadId!==p.leadId||w.returnId!==p.returnId||String(w.taxYear)!==String(p.taxYear))return "Reopen this return to refresh the review requirements.";
+        if(w.clientRequirementsComplete===true)return "";
+        if(!["CLIENT_REPORTS_COMPLETE","NEEDS_AGENT_REVIEW","VERIFIED_COMPLETE"].includes(p.externalTaxSignature?.status))return "Answer the separate TaxSlayer signature question first. If you need help, choose No and tell your preparer.";
+        return "Finish the outstanding client information, payment and delivery choices before signing.";
+      }
       function ptfAcceptance(){
+        if(ptfPendingStep())return null;
         const a=s.reviewedPrice,b=s.packet?.permissionToFile?.review;
         if(!a||!b||a.reviewKey!==b.reviewKey||a.feeCents!==b.feeCents||a.method!==b.method||a.year!==b.year||a.version!==b.version||a.version!=="pct-owner-intake-notice-v4"||s.packet?.leadId!==s.item?.leadId||s.packet?.returnId!==s.item?.returnId||String(s.packet.taxYear)!==a.year||s.packet.clientActions?.pct?.canSignPermissionToFile!==true)return null;
         if(!$("pctNoticeRead").checked||!$("pctFeeAgreed").checked||!$("ack").checked)return null;
@@ -1097,11 +1105,11 @@
           addQuoteRow("Official 7216",workflow.official7216?.status?.replaceAll("_"," ")||(r?.charges?"Verify signed bank consents separately":"Check requirements with PCT"));
           addQuoteRow("TaxSlayer signature status",workflow.externalTaxSignature?.status?.replaceAll("_"," ")||"NOT ANSWERED");
           const pctAction=s.packet?.clientActions?.pct||{};
-          $("ptfSignatureGuidance").textContent=pctAction.state==="PAYMENT_REQUIRED"?pctAction.detail:"PCT Permission to File and tax-software return signatures are tracked as separate requirements.";
+          $("ptfSignatureGuidance").textContent=pctAction.state==="PAYMENT_REQUIRED"?pctAction.detail:ptfPendingStep()||"PCT Permission to File and tax-software return signatures are tracked as separate requirements.";
           const check=()=>{$("sign").disabled=!ptfAcceptance()};
           for(const id of ["pctNoticeRead","pctFeeAgreed","ack"])$(id).onchange=check;
           check();
-          $("sign").textContent=pctAction.state==="PAYMENT_REQUIRED"?"PAYMENT REQUIRED":"SIGN & CONTINUE";
+          $("sign").textContent=pctAction.state==="PAYMENT_REQUIRED"?"PAYMENT REQUIRED":ptfPendingStep()?"REVIEW REQUIRED":"SIGN & CONTINUE";
         } else {
           $("sign").disabled=false;$("sign").textContent="SIGN & CONTINUE";
         }

@@ -2259,6 +2259,10 @@ function downloadSelectedJson(){const lead=selectedLead(); if(!lead){toast('Sele
     state.starting=true;state.error='';state.notice='Starting the client action…';writeCard(state.slot);
     try{
       const result=(await fb.functions.httpsCallable('startAgentPermissionToFile')(current.request)).data||{};
+      if(scope()?.key!==current.key)return;
+      if(!result.duplicate&&/^[A-F0-9]{10}$/.test(result.code||'')&&Number.isInteger(result.expiresInHours)){
+        window.alert('Private handoff for the selected return. Verify the client independently and share this code only through a separate secure channel. Do not email or text it.\n\nAccess code  '+result.code+'\nValid for '+result.expiresInHours+' hours. This code is shown once.');
+      }
       state.permission=normalizedPermission(result.permissionToFile);state.emailQueued=result.emailQueued===true;state.notice=result.duplicate?'The current Permission to File request is already active.':'Client action requested. '+(state.emailQueued?'Queued for delivery.':'Delivery status is pending or not confirmed.');writeCard(state.slot);
       await loadCompletedReturnsForLead(current.lead);
     }catch(error){
