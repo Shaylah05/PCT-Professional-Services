@@ -42,13 +42,23 @@
     const renderedStatus = statusLabel === undefined ? status('COMPLETE', attention) : status(statusLabel, false, neutralStatus);
     return `<section class="pct-v2-review-card"><div class="pct-v2-review-card-head"><div><h2>${esc(title)}</h2>${renderedStatus}</div><button class="btn btn-ghost pct-v2-review-edit" type="button" data-pct-v2-review-edit="${esc(section)}">${esc(editLabel || 'EDIT')}</button></div><div class="pct-v2-review-summary">${summary}</div>${body || ''}</section>`;
   }
-  function uploadedDocumentsForSession(state) {
-    const returnId = text(state.workspaceAccess?.returnId);
-    return (state.documents || []).filter(document => {
-      const uploaded = document?.persisted === true || document?.metadataStatus === 'METADATA_SAVED';
-      const documentReturnId = text(document?.returnId);
-      return uploaded && (!returnId || !documentReturnId || documentReturnId === returnId);
-    });
+  function documentSummary(state) {
+    const scope=state.workspaceAccess||{};
+    let saved=0,ready=0,attention=0;
+    for(const doc of state.documents||[]){
+      if(!doc||['leadId','returnId','taxYear'].some(key=>text(doc[key])&&
+        text(doc[key])!==text(scope[key]||(key==='taxYear'?state.taxYear:''))))continue;
+      if(doc.persisted===true||doc.metadataStatus==='METADATA_SAVED')saved++;
+      else if(doc.file&&doc.clientLegibilityConfirmed===true&&doc.storageStatus==='SELECTED'&&
+        doc.metadataStatus==='PENDING'&&!doc.uploadError)ready++;
+      else attention++;
+    }
+    const total=saved+ready+attention;
+    const parts=[];
+    if(saved)parts.push(`${saved} uploaded.`);
+    if(ready)parts.push(`${ready} ready to upload when you submit.`);
+    if(attention)parts.push(`${attention} to check before submitting.`);
+    return {total,summary:parts.join(' ')||'No documents selected or uploaded yet.'};
   }
   function narrativeMarkup(items) {
     if (!items.length) return '';
@@ -83,7 +93,7 @@
     const personalComplete = ['firstName','lastName','email','phone'].every(key => text(state[key]));
     const address = [state.taxpayerStreet,state.taxpayerCity,state.state,state.taxpayerZip].filter(text).map(esc).join(', ');
     const filingComplete = !!text(state.filingStatus);
-    const docs = uploadedDocumentsForSession(state), documentCount = docs.length;
+    const {total:documentCount,summary:documentText}=documentSummary(state);
     const businessSelected = state.flags?.selfEmployment === true || state.organizerFlags?.business === true;
     const flagNames = otherFlags(state);
     const sections = [
@@ -94,7 +104,7 @@
       card({title:'Self-Employment / Business',section:'business',attention:issue?.section === 'business',summary:businessSelected ? 'Business or self-employment information was selected for preparer review.' : 'Not applicable based on the current intake selections.',body:businessSelected ? narrativeMarkup(groups.business) : ''}),
       card({title:'Education / Credits',section:'education',attention:issue?.section === 'education',summary:groups.education.length ? 'Education information needing additional context is included below.' : 'No V2 education narrative is currently requested.',body:narrativeMarkup(groups.education)}),
       card({title:'Other Tax Situations',section:'other',attention:issue?.section === 'other',summary:flagNames.length ? `Selected items: ${esc(flagNames.join(', '))}` : 'No additional organizer items are selected for this review.',body:narrativeMarkup(groups.other)}),
-      card({title:'Documents Uploaded',section:'documents',statusLabel:`${documentCount} document${documentCount === 1 ? '' : 's'}`,neutralStatus:true,editLabel:'View / Add Documents',summary:documentCount ? `${documentCount} document${documentCount === 1 ? '' : 's'} uploaded.` : 'No documents uploaded yet. You can add documents anytime.'})
+      card({title:'Documents',section:'documents',statusLabel:`${documentCount} document${documentCount === 1 ? '' : 's'}`,neutralStatus:true,editLabel:'View / Add Documents',summary:documentText})
     ];
     screen.innerHTML = `<div class="pct-v2-review"><header class="pct-v2-review-head"><div class="kicker">PCT PRO SERVICES</div><h1>REVIEW YOUR INTAKE</h1><p>Please review your information before submitting it to your preparer. You can go back and make changes to any section.</p><p>Your tax preparer may contact you if additional information or documentation is needed.</p></header>${sections.join('')}<section class="pct-v2-review-submit"><h2>READY TO SEND TO YOUR PREPARER?</h2><p>By submitting your intake, you’re sending the information and documents you provided to your tax preparer for review. Your preparer may contact you if additional information is needed before your return can be completed.</p><button type="button" class="btn btn-gold" data-pct-v2-review-submit>SUBMIT TO MY TAX PRO</button><div class="pct-v2-review-message" aria-live="polite"></div></section></div>`;
     screen.querySelectorAll('[data-pct-v2-review-edit]').forEach(button => button.addEventListener('click', () => hooks.edit(button.dataset.pctV2ReviewEdit)));

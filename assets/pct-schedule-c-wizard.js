@@ -79,7 +79,7 @@
     if (!interview || interview.interviewVersion !== INTERVIEW_VERSION || !interview.completedAt) return false;
     const income=interview.income || {}, expenses=interview.expenses || {}, vehicle=interview.vehicle || {}, homeOffice=interview.homeOffice || {}, equipment=interview.equipment || {}, helpers=interview.helpers || {};
     clickOrganizerFlagIfNeeded('business', true);
-    setField('businessOwner', 'taxpayer');
+    // Ownership is the intake selection, independent of the amounts restored here.
     setField('businessDescription', String(interview.businessDescription || ''));
     setField('businessGrossReceipts', num(income.onceCountedGrossReceipts).toFixed(2));
     setField('businessCashIncome', num(income.cash).toFixed(2));
@@ -203,7 +203,7 @@
   PCTScheduleCWizard.prototype.back = function () { if (this.step > 0) { this.step--; this.render(); } };
 
   PCTScheduleCWizard.prototype.commitToForm = function () {
-    setField('businessOwner', 'taxpayer');
+    // Saving the wizard must not select or change the business owner.
     setField('businessDescription', this.data.businessDescription);
     setField('businessGrossReceipts', this.totalIncome().toFixed(2));
     setField('businessCashIncome', this.totalCashIncome().toFixed(2));

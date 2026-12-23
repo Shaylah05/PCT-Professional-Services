@@ -153,6 +153,9 @@ export function mount(ctx){
   function editor(r){
     const section=box('em-panel em-notes'),report=interview(r),details=fold('Interview, follow-ups and evidence');
     const source=noteSources(r),saved=r.finalDueDiligenceNote?.noteText||'';
+    const extensionHold=row=>row.taxSoftwareReadiness?.reason==='EXTENSION_REVIEW_REQUIRED'&&row.filingIntent?.status!=='PROCEED_TO_FILE';
+    let held=extensionHold(r);
+    const guidance='This extension is under review. A final due diligence note can be saved only after the client chooses to proceed with filing. Refresh sources after that choice.';
     const stale=r.softwareEntryStatus?.finalNoteState==='SOURCE_STALE'||r.softwareEntryStatus?.finalNoteState==='INVALID';
     const addRecord=(title,items)=>{
       if(!items.length)return;details.append(heading(title));
@@ -165,7 +168,8 @@ export function mount(ctx){
     addRecord('Preparer record',[r.resolution?.resolution,r.dueDiligence?.draftNotes,r.dueDiligence?.form8867Reference].filter(Boolean));
     if(saved)addRecord('Saved PCT note',[saved]);
     if(details.childElementCount===1)details.append(hint('No additional interview or review records.'));
-    section.append(heading('Due diligence','Review and edit the draft. Save the final text before copying.'),details);
+    const instructions=heading('Due diligence',held?guidance:'Review and edit the draft. Save the final text before copying.');
+    section.append(instructions,details);
     if(report.checks.length){
       const d=fold('Open questions and inconsistencies · '+report.checks.length,report.checks.length<=3);d.className='em-review';const ul=el('ul');
       report.checks.forEach(x=>ul.append(el('li','',x)));d.append(ul);section.append(d);
@@ -189,7 +193,7 @@ export function mount(ctx){
     editor.value=session.edit??(saved||report.draft);
     editor.placeholder='Record the actual inquiry, response, source and any unresolved issue.';
     const approve=btn('Approve and save in PCT',async()=>{
-      if(!valid()||busy||button.disabled||!section.isConnected||!editor.value.trim())return;
+      if(held||!valid()||busy||button.disabled||!section.isConnected||!editor.value.trim())return;
       const value=editor.value.trim();
       if(value.length>50000)return;
       const live=document.getElementById('pctP17FinalNote');
@@ -198,7 +202,14 @@ export function mount(ctx){
       busy=true;approve.disabled=editor.disabled=button.disabled=true;msg.textContent='Checking the current record…';
       try{
         const fresh=await request();
-        if(!valid()||!section.isConnected||noteSources(fresh)!==source){msg.textContent='The source or saved note changed. Refresh before saving.';return}
+        if(!valid()||!section.isConnected)return;
+        if(extensionHold(fresh)){
+          held=true;
+          instructions.querySelector('small').textContent=guidance;
+          msg.textContent='Note not saved. The filing choice is pending.';
+          return;
+        }
+        if(noteSources(fresh)!==source){msg.textContent='The source or saved note changed. Refresh before saving.';return}
         const result=await call('saveAgentDueDiligenceRecord',{...scope,action:'SAVE_FINAL_NOTE',noteText:value});
         if(!valid()||!section.isConnected)return;
         const merged={...fresh,...result};
@@ -211,7 +222,7 @@ export function mount(ctx){
     function update(){
       const value=editor.value,limit=Number(max.value),ok=approved(),validSize=Number.isInteger(limit)&&limit>=2&&limit<=50000;
       count.textContent=value.length.toLocaleString('en-US')+' characters';
-      approve.disabled=busy||ok||!value.trim()||value.length>50000;
+      approve.disabled=held||busy||ok||!value.trim()||value.length>50000;
       noteState.textContent=value.length>50000?'Over the PCT save limit. Preserve the interview and shorten this draft.':ok?'Saved in PCT':stale?'Review updated sources':'Draft · review before copying';
       chunks.replaceChildren();
       if(!validSize){chunks.append(warning('Choose a whole number between 2 and 50,000.'));return}
@@ -438,7 +449,9 @@ export function mount(ctx){
       if(!valid()||run!==revision)return;
       if(!checkResponse(r,scope))throw Error();
       session.data=r;
-      output.replaceChildren(documents(r),intake(r),editor(r));
+      const hold=r.taxSoftwareReadiness;
+      const tasks=['AMENDMENT_REVIEW_REQUIRED','EXTENSION_REVIEW_REQUIRED','CURRENT_DOCUMENTS_REQUIRED'].includes(hold?.reason)&&Array.isArray(hold?.missingItems)?hold.missingItems.filter(x=>typeof x==='string'):[];
+      output.replaceChildren(...(tasks.length?[warning('Review required. '+tasks.join(' '))]:[]),documents(r),intake(r),editor(r));
     }catch{if(valid()&&run===revision){delete session.data;output.replaceChildren(warning('This return could not be verified. Select the correct client and year, then refresh.'))}}
     finally{if(valid()&&run===revision){button.textContent='Refresh sources';button.disabled=false}}
   }

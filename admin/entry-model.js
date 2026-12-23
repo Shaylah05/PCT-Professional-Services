@@ -37,6 +37,22 @@ export function checkDocument(d,s,id){
     parts[0]==='taxDocuments'&&parts[1]===s.leadId&&parts[2]===s.taxYear&&parts.length>=4&&
     parts.every(k=>k&&k!=='.'&&k!=='..'&&!/[\\\x00-\x1f]/.test(k)))?path:'';
 }
+// The saved answer section named "estimate" also contains ordinary intake
+// responses. Only a completed estimate on this return establishes its source.
+function entryAnswers(r){
+  const summary=r.intakeSummary||{}, estimated=summary.estimateUsed===true;
+  const money=new Set(['Wages','Federal withholding','State withholding','Childcare amount',
+    'Self-employment receipts','Self-employment expenses','Other income','Estimated itemized expenses']);
+  const sections=list(r.ownerIntakeAnswers?.sections).map(section=>{
+    if(section.id==='organizer'&&summary.skippedWorksheet)
+      return {...section,answers:list(section.answers).filter(x=>x.label!=='Business organizer complete')};
+    if(section.id!=='estimate'||estimated)return section;
+    const answers=list(section.answers).filter(x=>!(summary.legacyBlankAmounts&&x.value===0&&money.has(x.label)));
+    return {...section,id:'incomeAnswers',title:'Income and household answers',answers};
+  });
+  return {sections,estimated};
+}
+
 export function groups(r){
   const result=[], manifest=r.entryManifest, fields=list(manifest?.fields);
   const labelFor=id=>({client:'Taxpayer',filing:'Filing status',household:'Household',business:'Schedule C',credits:'Credits and deductions',income:'Income',healthcare:'Health coverage',investments:'Investments',notes:'Client notes',documents:'Document inventory'})[id]||pretty(id);
@@ -61,7 +77,7 @@ export function groups(r){
   }
   for(const [type,rows] of grouped)add(type,pretty(type),rows,'Return record');
   for(const g of list(r.intakeSummary?.sections))add(g.id,labelFor(g.id),g.items,'Intake summary');
-  for(const g of list(r.ownerIntakeAnswers?.sections))add(g.id,g.title,g.answers,g.id==='estimate'?'Estimate only':'Client intake');
+  for(const g of entryAnswers(r).sections)add(g.id,g.title,g.answers,g.id==='estimate'?'Estimate only':'Client intake');
   for(const [idx,g] of list(r.interview?.dependentFacts).entries()){
     if(!result.some(x=>x.id==='dependentFacts'+idx))add('dependentFacts'+idx,'Dependent interview '+(idx+1)+' · Confirm which dependent',Object.entries(g).filter(([k])=>!/(?:^id|subjectid|token|signature)/i.test(k)).map(([k,value])=>({label:pretty(k),value})),'Interview');
   }
@@ -71,12 +87,17 @@ export function groups(r){
       if(x&&typeof x==='object'){for(const [k,v] of Object.entries(x))if(!/token|credential|signature|password|version|subjectId|bankAccount|routingNumber/i.test(k))visit(v,(key?key+' · ':'')+pretty(k));}
       else if(key&&text(x))rows.push({label:key,value:x});
     }
-    visit(src,'');add(id,title,rows,'Interview');
+    visit(src,'');
+    if(id==='business'&&rows.length===1&&negative(src?.selfEmploymentInterest)){
+      if(!result.some(g=>g.rows.some(x=>x.label==='Self-employment response'&&negative(x.value))))
+        add('filingInterview','Filing interview',rows,'Interview');
+    }else add(id,title,rows,'Interview');
   }
   const answers=new Map();
   for(const q of list(r.questionRecords)){
     if(!q.questionText||!text(q.answer)||/password|token|credential|signature/i.test(q.questionText))continue;
-    const topic=q.group||pretty(q.category)||'Other questions';
+    const topic=q.questionId==='SCHEDULE_C.selfEmploymentInterest'&&negative(q.answer)?
+      'Filing Status / Household':q.group||pretty(q.category)||'Other questions';
     if(!answers.has(topic))answers.set(topic,[]);
     answers.get(topic).push({label:[q.subject?.label||q.subject?.name,q.questionText].filter(Boolean).join(' · '),value:q.answer});
   }
@@ -106,7 +127,7 @@ export function noteSources(r){
   return JSON.stringify([r.ownerIntakeAnswers,r.intakeSummary,r.interview,r.questionRecords,r.followUps,r.documentReviews,r.dueDiligence,r.resolution,r.finalDueDiligenceNote,r.documents,r.softwareEntryStatus]);
 }
 export function interview(r){
-  const sections=list(r.ownerIntakeAnswers?.sections),flags=list(r.interview?.flags),checks=new Set(),parts=[];
+  const {sections,estimated}=entryAnswers(r),flags=list(r.interview?.flags),checks=new Set(),parts=[];
   const ask=t=>checks.add(t);
   const facts=new Map();
   for(const g of sections)for(const a of list(g.answers)){
@@ -145,7 +166,7 @@ export function interview(r){
       if(label==='self-employment response')return 'The client reported '+(status?'':'no ')+'self-employment.';
       return 'The client answered “'+(status?'Yes':'No')+'” to the '+label.replace(/ response$/,'')+' question.';
     }
-    if(/estimate|receipts|expenses/.test(label)&&/^\d+(\.\d{1,2})?$/.test(value))return 'The client estimated '+(label==='wage estimate'?'wages':label.replace(/^estimated /,''))+' at $'+value+'.';
+    if(/^(wage estimate|estimated receipts|estimated expenses)$/.test(label)&&/^\d+(\.\d{1,2})?$/.test(value))return 'The client estimated '+(label==='wage estimate'?'wages':label.replace(/^estimated /,''))+' at $'+value+'.';
     return 'Client report for '+label+' — “'+value+'.”';
   };
   const g=r.interview?.general||{},c=r.interview?.credits||{},biz=r.interview?.scheduleC||{};
@@ -201,10 +222,10 @@ export function interview(r){
   const family=people.length||dep.length||Number(count)>0;
   if(dependents.length)add('Dependent facts',dependents);
   if(family||requested(/eitc|earned.income|\beic\b/i)){
-    add('EITC · review only',[reported('wage estimate',f('Wages')),reported('dependent ages',f('Dependent ages')),reported('dependent residency',f('Dependent residency answer')),
+    add('EITC · review only',[reported(estimated?'wage estimate':'wages',f('Wages')),reported('dependent ages',f('Dependent ages')),reported('dependent residency',f('Dependent residency answer')),
       ...q.filter(x=>/earned.income|\beitc?\b/i.test(x.questionText)&&!isSecret(x.questionText)).map(x=>say('Intake “'+safe(x.questionText)+'” —',x.answer))]);
     if(!f('Wages')&&!f('Self-employment receipts'))ask('Earned income is missing from the intake.');
-    if(family&&!f('Dependent ages'))ask('No dependent ages in the estimate. Compare birth dates with the identity record.');
+    if(family&&!f('Dependent ages'))ask('No dependent ages recorded. Compare birth dates with the identity record.');
   }
   if(family||requested(/ctc|odc|child.tax.credit|other.dependent/i)){
     add('CTC / ACTC / ODC · review only',[reported('dependent count',count),reported('a competing claim',competing),
@@ -219,18 +240,23 @@ export function interview(r){
   }
   const interest=f('Self-employment response',biz.selfEmploymentInterest),receipts=f('Self-employment receipts'),expenses=f('Self-employment expenses');
   const businesses=list(r.intakeSummary?.sections).filter(s=>s.id==='business').flatMap(s=>list(s.items));
-  if(affirmative(interest)||Number(receipts)>0||Number(expenses)>0||businesses.length||requested(/schedule.?c|self.employment|business.income/i)){
+  const activity=Object.entries(biz).some(([key,value])=>key!=='selfEmploymentInterest'&&text(value))||
+    r.compliance?.applicability?.scheduleC===true||Number(receipts)!==0||Number(expenses)!==0||
+    businesses.length>0||requested(/schedule.?c|self.employment|business.income/i);
+  if(affirmative(interest)||/^unsure$/i.test(interest)||activity){
     const details=businesses.filter(x=>!isSecret(x.label)&&/business|activity|receipts|income|expense|records|payment|discrepanc|method/i.test(x.label));
     add('Schedule C',[reported('self-employment response',interest),reported('business activity',biz.businessDescription),
-      reported('estimated receipts',receipts),reported('estimated expenses',expenses),...details.map(x=>reported(x.label.toLowerCase(),x.value))]);
+      reported(estimated?'estimated receipts':'self-employment receipts',receipts),reported(estimated?'estimated expenses':'self-employment expenses',expenses),...details.map(x=>reported(x.label.toLowerCase(),x.value))]);
     if(!receipts||!expenses||!businesses.some(x=>/records/i.test(x.label)))ask('Reconcile business amounts and recordkeeping with the available evidence.');
-    if(negative(interest)&&(Number(receipts)>0||Number(expenses)>0))ask('Business amounts conflict with the self-employment response.');
+    if(negative(interest)&&activity)ask('Business information conflicts with the self-employment response.');
   }
-  const questions=[];
+  const questions=negative(interest)&&!activity?[reported('self-employment response',interest)]:[];
   const included=new Set([...facts.values()].map(safe));
   for(const row of dep)for(const a of list(row.answers))included.add(safe(a.value));
   for(const row of q){
     if(!row.questionText||isSecret(row.questionText))continue;
+    if(row.source==='PHASE17_V1'&&row.questionId==='SCHEDULE_C.selfEmploymentInterest'&&
+      negative(row.answer)&&negative(interest))continue;
     if(unknown(row.answer)){ask('Missing answer · '+safe(row.questionText));continue}
     const pair='Intake “'+safe(row.questionText)+'” — '+safe(row.answer)+'.';
     const potentialDuplicate=parts.some(p=>p.body.includes(pair));
