@@ -74,8 +74,8 @@
           saved.consentContact !== input.consentContact || saved.requestId !== input.requestId) throw new Error();
       resetChoices();
       announce(input.smsServiceOptIn
-        ? 'Saved. You chose optional service texts. Text delivery is paused. No text was sent.'
-        : 'Saved. You did not sign up for service texts. No text was sent.');
+        ? 'Saved. You chose optional service texts.'
+        : 'Saved. You did not sign up for service texts.');
     } catch {
       announce('We couldn’t confirm your choices. Please try again or contact PCT support.', true);
     } finally {
